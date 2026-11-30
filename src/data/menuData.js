@@ -385,10 +385,11 @@ export function isDiwaliHoliday(date = new Date()) {
 
 export function getMenuRotationKey(date = new Date()) {
   const month = date.getMonth();
+  const decemberRepeat = date.getFullYear() === 2026 && month === 11;
   // November service dates retain the existing holiday closure.
   const novemberExtension = date.getFullYear() === 2026 && month === 10 &&
     (date.getDate() <= 5 || date.getDate() >= 16);
-  if (month !== 7 && month !== 8 && month !== 9 && !novemberExtension) return null;
+  if (month !== 7 && month !== 8 && month !== 9 && !novemberExtension && !decemberRepeat) return null;
 
   // Weeks run Monday–Sunday. The partial week containing the 1st is week 1.
   const firstDay = new Date(date.getFullYear(), month, 1);
@@ -423,6 +424,11 @@ export function getMenuForDate(date = new Date()) {
     return rotationKey === "week_1_and_3" ? novWeeklyMenu1And3 : novWeeklyMenu2And4;
   }
 
+  // December repeats November's published odd/even week menus.
+  if (month === 11) {
+    return rotationKey === "week_1_and_3" ? novWeeklyMenu1And3 : novWeeklyMenu2And4;
+  }
+
   // October: both week rotations are now published
   if (month === 9) {
     return rotationKey === "week_2_and_4" ? octWeeklyMenu2And4 : octWeeklyMenu1And3;
@@ -439,6 +445,9 @@ export function getMenuForDate(date = new Date()) {
 
 export function getMenuSourceLabel(date = new Date()) {
   const menu = getMenuForDate(date);
+  if (date.getFullYear() === 2026 && date.getMonth() === 11 && menu) {
+    return menu === novWeeklyMenu1And3 ? "December · Weeks 1 & 3 (November repeat)" : "December · Weeks 2 & 4 (November repeat)";
+  }
   const sources = [
     [weeklyMenu1And3, "August · Weeks 1 & 3"],
     [weeklyMenu2And4, "August · Weeks 2 & 4"],
