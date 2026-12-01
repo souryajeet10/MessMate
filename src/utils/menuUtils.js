@@ -1,6 +1,6 @@
 import { MEAL_ORDER, getMenuForDate, getMenuOverrideKey } from "../data/menuData.js";
 import { db } from "../services/firebase.js";
-import { ref, set, remove } from "firebase/database";
+import { ref, set, remove, update } from "firebase/database";
 
 const DAY_NAMES = [
   "Sunday",
@@ -66,6 +66,22 @@ export async function updateDayMenu(dayName, dayObj, date = new Date()) {
     console.error("[MessMate] Failed to sync to Firebase:", err);
     // Local cache is already updated — at least this device sees the change
   }
+}
+
+/** Publish a whole weekly rotation in one Firebase write. */
+export async function updateMenuRotation(date, weekMenu) {
+  const current = readLocalCache();
+  const updates = {};
+  for (const [dayName, dayMenu] of Object.entries(weekMenu)) {
+    const key = getMenuOverrideKey(dayName, date);
+    if (!key) continue;
+    const updatedDay = { ...dayMenu, updatedAt: Date.now() };
+    current[key] = updatedDay;
+    updates[`menu_overrides/${key}`] = updatedDay;
+  }
+  if (Object.keys(updates).length) await update(ref(db), updates);
+  writeLocalCache(current);
+  return Object.keys(updates).length;
 }
 
 /**
@@ -150,9 +166,7 @@ function applyDateMenuException(dayMenu, dayName, date) {
 
 export function getDayMenu(dayName, date = new Date(), overrides = null) {
   const dateMenu = getMenuForDate(date);
-  if (!dateMenu) return null; // No menu loaded for this month
-  const baseDayMenu = dateMenu[dayName] || null;
-  if (!baseDayMenu) return null;
+  const baseDayMenu = dateMenu?.[dayName] || null;
 
   const resolvedOverrides = overrides ?? readLocalCache();
   const overrideKey = getMenuOverrideKey(dayName, date);
@@ -161,6 +175,11 @@ export function getDayMenu(dayName, date = new Date(), overrides = null) {
   const overrideDay = overrideKey
     ? resolvedOverrides[overrideKey]
     : null;
+
+  if (!baseDayMenu && !overrideDay) return null;
+  if (!baseDayMenu && overrideDay) {
+    return applyDateMenuException(overrideDay, dayName, date);
+  }
 
   if (overrideDay) {
     const mergeMeal = (mealKey) => {

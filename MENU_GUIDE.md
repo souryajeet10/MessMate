@@ -4,6 +4,20 @@ This guide explains how to easily edit, update, or paste full monthly/daily mess
 
 ---
 
+## Update a Menu from Excel
+
+1. Open **Manage the menu** and enter the manager passphrase.
+2. Expand **Advanced settings → Update from Excel**.
+3. Choose the `.xlsx` workbook. Each worksheet should contain one weekly rotation, with a header row for Monday through Sunday and the meal/course rows beneath it. The importer recognizes section labels such as Breakfast, Lunch, HI TEA, and Dinner, and category rows such as Mains, Sides, Rice, Breads, and Beverages.
+4. Select the worksheet, the matching rotation (Weeks 1 & 3 or Weeks 2 & 4), and the month currently selected in the admin date strip. Review the day and meal counts in the preview.
+5. Leave **Mark as confirmed** unchecked for a planned menu, or check it only after the menu is final. Select **Publish** to sync that rotation to student devices.
+
+The importer validates that all seven days and four meal sections contain menu items before it allows a publish. Dish names are matched to the dish library where possible; other names are kept as readable custom dishes. The published menu is stored as an override for the selected month and rotation, so it can also supply menus for months without built-in menu data.
+
+For Sunday, lunch rows are combined with breakfast as Sunday brunch, matching the student menu format. The sheet should include the meal section name in the first two columns and the weekday name in the header row. Merged cells for meal sections are supported.
+
+---
+
 ## Menu File Location
 
 All menu data is stored in `src/data/menuData.js`.

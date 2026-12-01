@@ -53,6 +53,21 @@
 .admin-empty-results { grid-column: 1 / -1; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: var(--text-secondary); font-size: 14px; }
 .admin-empty-results button { color: var(--admin-accent); padding: 10px 16px; font-weight: 600; }
 .admin-maintenance { margin-top: 24px; padding: 16px 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.excel-menu-import { display: grid; gap: 12px; margin-top: 16px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-primary); }
+.excel-menu-import h3 { margin: 0 0 5px; font-size: 16px; }
+.excel-menu-import p { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+.excel-file-input { width: 100%; max-width: 440px; padding: 10px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface); color: var(--text-primary); }
+.excel-import-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.excel-import-controls > label { display: grid; gap: 6px; min-width: 180px; font-size: 12px; font-weight: 600; }
+.excel-import-controls select { min-height: 42px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text-primary); }
+.excel-import-controls .excel-confirm-toggle { display: flex; align-items: center; min-height: 42px; }
+.excel-import-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 260px; overflow: auto; }
+.excel-import-preview > div { display: grid; gap: 4px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
+.excel-import-preview strong { font-size: 12px; }
+.excel-import-preview span { color: var(--text-secondary); font-size: 11px; line-height: 1.4; }
+.excel-import-error { color: #b91c1c !important; }
+.excel-import-success { color: #047857 !important; }
+.excel-publish-btn { width: fit-content; }
 .admin-page .admin-actions { margin-top: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .admin-actions h3 { font-size: 15px; }
 .admin-actions p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
@@ -76,6 +91,8 @@
   .admin-page .admin-actions > * { width: 100%; }
   .admin-page .admin-reset-btn { justify-content: center; min-height: 48px; white-space: normal; }
   .admin-maintenance { padding: 14px; }
+  .excel-import-preview { grid-template-columns: minmax(0, 1fr); }
+  .excel-import-controls > label, .excel-publish-btn { width: 100%; }
   .admin-page summary { min-height: 44px; padding-block: 10px; }
   .admin-editor-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .admin-page .admin-selected-dishes-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -443,11 +443,11 @@ export function isDiwaliHoliday(date = new Date()) {
 
 export function getMenuRotationKey(date = new Date()) {
   const month = date.getMonth();
-  const decemberRepeat = date.getFullYear() === 2026 && month === 11;
   // November service dates retain the existing holiday closure.
   const novemberExtension = date.getFullYear() === 2026 && month === 10 &&
     (date.getDate() <= 5 || date.getDate() >= 16);
-  if (month !== 7 && month !== 8 && month !== 9 && !novemberExtension && !decemberRepeat) return null;
+  const novemberHoliday = date.getFullYear() === 2026 && month === 10 && !novemberExtension;
+  if (novemberHoliday) return null;
 
   // Weeks run Monday–Sunday. The partial week containing the 1st is week 1.
   const firstDay = new Date(date.getFullYear(), month, 1);
@@ -476,6 +476,7 @@ export function getMenuForDate(date = new Date()) {
   const month = date.getMonth();
   const rotationKey = getMenuRotationKey(date);
   if (!rotationKey) return null; // No menu data for this month
+  if (month < 7 || month > 11) return null; // No built-in monthly menu for this month
 
   // November has published menus for both rotations.
   if (month === 10) {

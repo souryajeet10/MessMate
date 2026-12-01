@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Shield, CheckCircle, AlertCircle, RotateCcw, Check, ChevronLeft, ChevronRight, Plus, X, Search, Zap, Lock, Eye, EyeOff, Smartphone } from "lucide-react";
-import { getDayMenu, updateDayMenu, resetMenuOverrides } from "../utils/menuUtils";
-import { DAY_ORDER, MEAL_ORDER, MEAL_NAMES } from "../data/menuData";
+import { getDayMenu, updateDayMenu, updateMenuRotation, resetMenuOverrides } from "../utils/menuUtils";
+import { DAY_ORDER, MEAL_ORDER, MEAL_NAMES, getMenuRotationKey } from "../data/menuData";
 import { DISHES_CATALOG, getDishName } from "../data/dishesCatalog";
 import { useMenuOverrides } from "../hooks/useMenuOverrides";
 import { getMealPackages, applyMealPackage } from "../utils/mealPackages";
@@ -170,6 +170,12 @@ function AdminPanelContent() {
   const [dishSearchQuery, setDishSearchQuery] = useState("");
   const [autoSaveToast, setAutoSaveToast] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [excelSheets, setExcelSheets] = useState([]);
+  const [selectedExcelSheet, setSelectedExcelSheet] = useState("");
+  const [excelError, setExcelError] = useState("");
+  const [excelMessage, setExcelMessage] = useState("");
+  const [importRotation, setImportRotation] = useState("week_1_and_3");
+  const [importConfirmed, setImportConfirmed] = useState(false);
 
   // Dev tool: reset install state toast
   const [resetInstallToast, setResetInstallToast] = useState(false);
@@ -252,6 +258,63 @@ function AdminPanelContent() {
       setIsSaving(false);
       setDayMenu(getDayMenu(selectedDayName, selectedDate, {}));
       triggerAutoSaveToast();
+    }
+  };
+
+  const handleExcelFile = async (event) => {
+    const file = event.target.files?.[0];
+    setExcelError("");
+    setExcelMessage("");
+    setExcelSheets([]);
+    setSelectedExcelSheet("");
+    if (!file) return;
+    try {
+      const { readExcelMenu } = await import("../utils/excelMenuImport");
+      const sheets = await readExcelMenu(file);
+      setExcelSheets(sheets);
+      const matching = sheets.find(({ name }) => {
+        const normalized = name.toLowerCase().replace(/\s+/g, "");
+        return importRotation === "week_1_and_3"
+          ? normalized.includes("1") || normalized.includes("odd")
+          : normalized.includes("2") || normalized.includes("even");
+      });
+      setSelectedExcelSheet(matching?.name || sheets[0].name);
+    } catch (error) {
+      setExcelError(error.message || "Could not read this Excel menu.");
+    }
+  };
+
+  const handlePublishExcelMenu = async () => {
+    const selectedSheet = excelSheets.find(({ name }) => name === selectedExcelSheet);
+    if (!selectedSheet || isSaving) return;
+    const publishDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+    let matchingDate = null;
+    for (let day = 1; day <= 31; day += 1) {
+      const candidate = new Date(publishDate.getFullYear(), publishDate.getMonth(), day);
+      if (candidate.getMonth() === publishDate.getMonth() && getMenuRotationKey(candidate) === importRotation) {
+        matchingDate = candidate;
+        break;
+      }
+    }
+    if (!matchingDate) {
+      setExcelError(`No ${importRotation === "week_1_and_3" ? "Week 1 & 3" : "Week 2 & 4"} dates are available in this month.`);
+      return;
+    }
+    const menu = Object.fromEntries(Object.entries(selectedSheet.menu).map(([day, data]) => [day, {
+      ...data,
+      isConfirmed: importConfirmed,
+    }]));
+    setIsSaving(true);
+    setExcelError("");
+    setExcelMessage("");
+    try {
+      const count = await updateMenuRotation(matchingDate, menu);
+      setDayMenu(null);
+      setExcelMessage(`Published ${selectedSheet.name} for ${MONTH_NAMES[publishDate.getMonth()]} ${publishDate.getFullYear()} (${count} days).`);
+    } catch (error) {
+      setExcelError(error.message || "The menu could not be published. Please check the connection and retry.");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -510,6 +573,39 @@ function AdminPanelContent() {
       {/* Reset Action */}
       <details className="admin-maintenance">
         <summary>Advanced settings</summary>
+      <section className="excel-menu-import" aria-labelledby="excel-import-title">
+        <div>
+          <h3 id="excel-import-title">Update from Excel</h3>
+          <p>Upload the weekly rotation workbook. Review the detected days and meals, then publish to {formattedMonthYear}.</p>
+        </div>
+        <label className="excel-file-label" htmlFor="excel-menu-file">Choose Excel workbook (.xlsx)</label>
+        <input id="excel-menu-file" className="excel-file-input" type="file" accept=".xlsx,.xls,.xlsm" onChange={handleExcelFile} disabled={isSaving} />
+        {excelSheets.length > 0 && <div className="excel-import-controls">
+          <label>Worksheet
+            <select value={selectedExcelSheet} onChange={(event) => setSelectedExcelSheet(event.target.value)} disabled={isSaving}>
+              {excelSheets.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>
+          <label>Apply this rotation
+            <select value={importRotation} onChange={(event) => setImportRotation(event.target.value)} disabled={isSaving}>
+              <option value="week_1_and_3">Weeks 1 &amp; 3</option>
+              <option value="week_2_and_4">Weeks 2 &amp; 4</option>
+            </select>
+          </label>
+          <label className="excel-confirm-toggle"><input type="checkbox" checked={importConfirmed} onChange={(event) => setImportConfirmed(event.target.checked)} disabled={isSaving} /> Mark as confirmed</label>
+        </div>}
+        {selectedExcelSheet && <div className="excel-import-preview">
+          {DAY_ORDER.map((day) => {
+            const dayMenu = excelSheets.find(({ name }) => name === selectedExcelSheet)?.menu[day];
+            return <div key={day}><strong>{day}</strong><span>{MEAL_ORDER.map((meal) => `${MEAL_NAMES[meal]} ${dayMenu?.[meal]?.food?.length || 0}`).join(" · ")}</span></div>;
+          })}
+        </div>}
+        {excelError && <p className="excel-import-error" role="alert">{excelError}</p>}
+        {excelMessage && <p className="excel-import-success" role="status">{excelMessage}</p>}
+        {excelSheets.length > 0 && <button className="admin-save-btn excel-publish-btn" type="button" onClick={handlePublishExcelMenu} disabled={isSaving || !selectedExcelSheet}>
+          <Check size={16} /> {isSaving ? "Publishing menu…" : `Publish to ${formattedMonthYear}`}
+        </button>}
+      </section>
       <div className="admin-actions">
         <div><h3>Reset all menus</h3><p>Remove custom edits for every date on all devices.</p></div>
         <button className="admin-reset-btn" onClick={handleReset} disabled={isSaving}>
