@@ -10,6 +10,7 @@ import rawOct2And4Menu from "./october_menu_2_4.json" with { type: "json" };
 import rawOct1And3Menu from "./october_menu_1_3.json" with { type: "json" };
 import rawNov1And3Menu from "./november_menu_1_3.json" with { type: "json" };
 import rawNov2And4Menu from "./november_menu_2_4.json" with { type: "json" };
+import rawDec1And3Menu from "./december_menu_1_3.json" with { type: "json" };
 
 const DAY_ORDER_LIST = [
   "Monday",
@@ -326,6 +327,61 @@ export function buildArrayDayMenu(rawData) {
   return menu;
 }
 
+// December week 1 & 3 menu supplied as nested meal/course objects.
+export function buildDecemberMenu(rawData) {
+  const daysData = rawData?.menu || {};
+  const menu = {};
+  const items = (...values) => values.flat(Infinity)
+    .filter((value) => typeof value === "string" && value.trim());
+
+  DAY_ORDER_LIST.forEach((day) => {
+    const dayTimings = day === "Sunday" ? sundayTimings : day === "Saturday" ? saturdayTimings : defaultTimings;
+    const source = daysData[day.toLowerCase()] || {};
+    const brunch = source.brunch || source.breakfast || {};
+    const breakfastFood = items(brunch.mains, brunch.sides, brunch.fruits, brunch.extras, brunch.beverages);
+    if (day === "Sunday") breakfastFood.push(...items(source.lunch?.main));
+
+    const lunch = source.lunch || {};
+    const lunchFood = items(lunch.salad, lunch.dry_veg, lunch.curry, lunch.dal, lunch.rice, lunch.breads);
+    if (day === "Sunday") lunchFood.push(...items(lunch.main));
+
+    const hiTea = lunch.hi_tea || {};
+    const dinner = source.dinner || {};
+    const dinnerFood = items(
+      dinner.soup, dinner.salad_sauces_dips, dinner.starters, dinner.maincourse,
+      dinner.rice_noodles, dinner.breads, dinner.extras, dinner.dessert
+    );
+
+    menu[day] = {
+      isConfirmed: true,
+      breakfast: {
+        title: day === "Sunday" ? "Sunday Brunch" : "Breakfast",
+        timing: dayTimings.breakfast,
+        ...splitBreakfastItems(breakfastFood),
+      },
+      lunch: day === "Sunday" ? null : {
+        timing: dayTimings.lunch,
+        food: (lunchFood.length ? lunchFood : ["Khichdi", "Choice of Salad"]).map(slugify),
+        beverages: items(lunch.beverage),
+      },
+      hitea: {
+        timing: dayTimings.hitea,
+        food: items(hiTea.snacks).map(slugify),
+        beverages: items(hiTea.beverages).length ? items(hiTea.beverages) : ["Tea", "Coffee"],
+      },
+      dinner: {
+        title: "Dinner",
+        theme: null,
+        timing: dayTimings.dinner,
+        food: dinnerFood.map(slugify),
+        beverages: items(dinner.beverage),
+      },
+    };
+  });
+
+  return menu;
+}
+
 // ── August menus (week rotation) ──────────────────────────────────────────────
 export const weeklyMenu1And3 = buildWeeklyMenu(rawAugustMenu.week_1_and_3 || rawAugustMenu);
 export const weeklyMenu2And4 = buildWeeklyMenu(rawAugustMenu.week_2_and_4 || rawAugustMenu);
@@ -378,6 +434,8 @@ export const novWeeklyMenu2And4 = Object.fromEntries(DAY_ORDER_LIST.map((day) =>
   }];
 }));
 
+export const decWeeklyMenu1And3 = buildDecemberMenu(rawDec1And3Menu);
+
 export function isDiwaliHoliday(date = new Date()) {
   return date.getFullYear() === 2026 && date.getMonth() === 10 &&
     date.getDate() >= 6 && date.getDate() <= 14;
@@ -426,7 +484,7 @@ export function getMenuForDate(date = new Date()) {
 
   // December repeats November's published odd/even week menus.
   if (month === 11) {
-    return rotationKey === "week_1_and_3" ? novWeeklyMenu1And3 : novWeeklyMenu2And4;
+    return rotationKey === "week_1_and_3" ? decWeeklyMenu1And3 : novWeeklyMenu2And4;
   }
 
   // October: both week rotations are now published
@@ -446,7 +504,7 @@ export function getMenuForDate(date = new Date()) {
 export function getMenuSourceLabel(date = new Date()) {
   const menu = getMenuForDate(date);
   if (date.getFullYear() === 2026 && date.getMonth() === 11 && menu) {
-    return menu === novWeeklyMenu1And3 ? "December · Weeks 1 & 3 (November repeat)" : "December · Weeks 2 & 4 (November repeat)";
+    return menu === decWeeklyMenu1And3 ? "December · Weeks 1 & 3" : "December · Weeks 2 & 4 (November repeat)";
   }
   const sources = [
     [weeklyMenu1And3, "August · Weeks 1 & 3"],

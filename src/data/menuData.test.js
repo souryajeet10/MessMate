@@ -12,6 +12,7 @@ import {
   octWeeklyMenu2And4,
   novWeeklyMenu1And3,
   novWeeklyMenu2And4,
+  decWeeklyMenu1And3,
   slugify,
 } from "./menuData.js";
 
@@ -34,7 +35,7 @@ test("breakfast drinks appear only in beverages across all menu formats", () => 
 test("source labels identify both published November menus", () => {
   assert.equal(getMenuSourceLabel(new Date(2026, 10, 20)), "November · Weeks 1 & 3");
   assert.equal(getMenuSourceLabel(new Date(2026, 10, 23)), "November · Weeks 2 & 4");
-  assert.equal(getMenuSourceLabel(new Date(2026, 11, 1)), null);
+  assert.equal(getMenuSourceLabel(new Date(2026, 11, 1)), "December · Weeks 1 & 3");
 });
 
 test("September menu changes on Mondays, including September 14", () => {
@@ -80,7 +81,20 @@ test("October rotates between both week menus", () => {
 });
 
 test("months without menu files return no menu", () => {
-  assert.equal(getMenuForDate(new Date(2026, 11, 1)), null);
+  assert.equal(getMenuForDate(new Date(2026, 6, 1)), null);
+});
+
+test("December week 1 & 3 uses the supplied menu and week 2 & 4 repeats November", () => {
+  assert.equal(getMenuForDate(new Date(2026, 11, 1)), decWeeklyMenu1And3);
+  assert.equal(getMenuForDate(new Date(2026, 11, 14)), decWeeklyMenu1And3);
+  assert.equal(getMenuForDate(new Date(2026, 11, 7)), novWeeklyMenu2And4);
+  assert.equal(getMenuForDate(new Date(2026, 11, 21)), novWeeklyMenu2And4);
+  assert.ok(decWeeklyMenu1And3.Monday.breakfast.food.includes("masala-poha"));
+  assert.ok(decWeeklyMenu1And3.Monday.lunch.food.includes("kadai-paneer"));
+  assert.ok(decWeeklyMenu1And3.Monday.hitea.food.includes("khaman"));
+  assert.ok(decWeeklyMenu1And3.Monday.dinner.food.includes("payasam"));
+  assert.ok(decWeeklyMenu1And3.Sunday.breakfast.food.includes("dal-chawal"));
+  assert.ok(decWeeklyMenu1And3.Sunday.hitea.food.includes("mexican-puff"));
 });
 
 test("November 1–5 uses the first week's published menu", () => {

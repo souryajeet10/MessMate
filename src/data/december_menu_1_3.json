@@ -1,0 +1,43 @@
+{
+  "title": "Mess Menu",
+  "weeks": "Week 1 & Week 3",
+  "note": "Khichdi in small portions daily. Null = blank or merged cell in the photo.",
+  "menu": {
+    "monday": {
+      "breakfast": {"mains": "Masala Poha", "sides": "Ratlami Sev & Onion", "fruits": "Fruits", "extras": ["Bread / Butter / Jam", "Cereals - 2 types", "Sprouts - 2 types"], "beverages": ["Detox Water - Lemon+Mint", "Milk - Hot & Cold", "Tea & Coffee"]},
+      "lunch": {"salad": "Green Salad", "dry_veg": "Mixed Vegetable", "curry": "Kadai Paneer", "dal": "Dal Tadka", "rice": "Jeera Rice", "breads": "Roti", "beverage": "Shikanji", "hi_tea": {"snacks": "Khaman", "beverages": ["Tea", "Coffee"]}},
+      "dinner": {"soup": null, "salad_sauces_dips": "Cucumber Kosambari", "starters": "Masala Idli", "maincourse": "Veg Uttapam + Sambar", "rice_noodles": "Bisi Bele Bhat", "breads": "Sabzi + Roti (optional)", "dessert": "Payasam"}
+    },
+    "tuesday": {
+      "breakfast": {"mains": "Besan Cheela", "sides": "Green Chutney", "fruits": "Fruits", "extras": ["Bun Maska", "Cereals - 2 types", "Sprouts - 2 types"], "beverages": ["Detox Water - Cucumber+Mint", "Milk - Hot & Cold", "Tea & Coffee"]},
+      "lunch": {"salad": "Masala Kachumber Salad", "dry_veg": "Aloo Methi", "curry": "Rajma Rasila", "dal": "Dal Tadka", "rice": "Steamed Rice", "breads": "Roti", "beverage": "Jaljeera", "hi_tea": {"snacks": "Chocolate Pancake", "beverages": ["Tea", "Coffee"]}},
+      "dinner": {"soup": "Hot and Sour Soup", "salad_sauces_dips": "Corn Salad", "starters": null, "maincourse": "Manchurian Gravy", "rice_noodles": "Veg Fried Rice", "breads": "Sabzi + Roti (optional)", "dessert": null}
+    },
+    "wednesday": {
+      "breakfast": {"mains": "Veg Sandwich", "sides": "Ketchup", "fruits": "Fruits", "extras": ["Bread / Butter / Jam", "Cereals - 2 types", "Sprouts - 2 types"], "beverages": ["Detox Water - Ginger+Lemon", "Milk - Hot & Cold", "Tea & Coffee"]},
+      "lunch": {"salad": "Macroni Salad", "dry_veg": "Gajar Matar", "curry": "Soyabean Curry", "dal": "Moong Dal Fry", "rice": "Steamed Rice", "breads": "Roti", "beverage": "Buttermilk", "hi_tea": {"snacks": "Sev Khamani", "beverages": ["Tea", "Coffee"]}},
+      "dinner": {"soup": null, "salad_sauces_dips": "Lachha Pyaz / Fried Chilli", "starters": null, "maincourse": "Sarson Ka Saag / Dal Makhni", "rice_noodles": "Plain Rice", "breads": "Roti / Makki Ki Roti", "dessert": "Gajar Ka Halwa"}
+    },
+    "thursday": {
+      "breakfast": {"mains": "Aloo Pyaz Parantha", "sides": "Curd / Pickle", "fruits": "Fruits", "extras": ["Bread / Butter / Jam", "Cereals - 2 types", "Sprouts - 2 types"], "beverages": ["Detox Water - Cucumber+Lemon", "Milk - Hot & Cold", "Tea & Coffee"]},
+      "lunch": {"salad": "Fryums", "dry_veg": "Bhindi Do Pyaza", "curry": "Kadi Pakoda", "dal": "Moong Dal Fry", "rice": "Steamed Rice", "breads": "Roti", "beverage": "Rasna", "hi_tea": {"snacks": "Panipuri", "beverages": ["Tea", "Coffee"]}},
+      "dinner": {"soup": "Mexican Soup", "salad_sauces_dips": "Three Bean Salad", "starters": null, "maincourse": "Mexican Hotpot with Tomato Curry", "rice_noodles": null, "breads": "Sabzi + Roti (optional)", "dessert": null}
+    },
+    "friday": {
+      "breakfast": {"mains": "Veg Upma", "sides": "Coconut Chutney", "fruits": "Fruits", "extras": ["Bun Maska", "Cereals - 2 types", "Sprouts - 2 types"], "beverages": ["Detox Water - Lemon+Mint+Saunf", "Milk - Hot & Cold", "Tea & Coffee"]},
+      "lunch": {"salad": "Green Salad", "dry_veg": "Lauki Chana Ki Sabzi", "curry": "Kadhai Paneer", "dal": "Dal Maharani", "rice": "Jeera Rice", "breads": "Roti", "beverage": "Buttermilk", "hi_tea": {"snacks": "Maggi", "beverages": ["Tea", "Coffee"]}},
+      "dinner": {"soup": null, "salad_sauces_dips": "Chop Onion - Fried Chilli", "starters": null, "maincourse": "Pindi Chole", "rice_noodles": "Tomato Masala Pulao", "breads": "Ajwain Puri; Roti (optional)", "extras": "Cucumber Mint Raita", "dessert": null}
+    },
+    "saturday": {
+      "breakfast": {"mains": "Thepla (Maggi n Bajra mix)", "sides": "Curd / Pickle", "fruits": "Fruits", "extras": ["Bread / Butter / Jam", "Cereals - 2 types", "Sprouts - 2 types"], "beverages": ["Detox Water - Tulsi+Ginger", "Milk - Hot & Cold", "Tea & Coffee"]},
+      "lunch": {"salad": "Peanut Salad", "dry_veg": null, "curry": "Dum Aloo", "dal": "Dal Maharani", "rice": "Jeera Matar Rice", "breads": "Roti", "beverage": "Jaljeera", "hi_tea": {"snacks": "Bhelpuri", "beverages": ["Tea", "Coffee"]}},
+      "dinner": {"soup": "Lemon Coriander Soup", "salad_sauces_dips": "Fryums", "starters": null, "maincourse": "Kathiyawadi Sev Tomato Gravy + Cabbage Peas", "rice_noodles": "Khichdi", "breads": "Roti", "dessert": null}
+    },
+    "sunday": {
+      "note": "Brunch-Dinner",
+      "brunch": {"mains": "Ghugni + Bakery Kulcha", "sides": "Mexican Samosa", "fruits": "Delhi Chaat", "extras": ["Coconut Ladoo", "Cereals - 2 types", "Sprouts - 2 types"], "beverages": ["Detox Water - Cucumber+Lemon+Sabja Seeds", "Milk - Hot & Cold", "Tea & Coffee"]},
+      "lunch": {"main": "Dal - Chawal", "hi_tea": {"snacks": "Mexican Puff", "beverages": ["Tea", "Coffee"]}},
+      "dinner": {"salad_sauces_dips": "Kachumber", "starters": "Mexican Corn Tikki", "maincourse": "Paneer Capsicum Keema; Chana Dal Tadka", "rice_noodles": "Jeera Rice", "breads": "Roti", "dessert": "Gulab Jamun"}
+    }
+  }
+}
