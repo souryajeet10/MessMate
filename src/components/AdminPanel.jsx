@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, CheckCircle, AlertCircle, RotateCcw, Check, ChevronLeft, ChevronRight, Plus, X, Search, Zap, Lock, Eye, EyeOff, Smartphone } from "lucide-react";
+import { Shield, CheckCircle, AlertCircle, RotateCcw, Check, ChevronLeft, ChevronRight, Plus, X, Search, Zap, Lock, Eye, EyeOff, Smartphone, LayoutDashboard, Utensils, Upload, History, Settings, LogOut, CalendarDays, Sun, Coffee, Moon, ArrowRight, FileSpreadsheet, CloudUpload, Menu as MenuIcon, SunMoon, CircleCheck, Clock3 } from "lucide-react";
 import { getDayMenu, updateDayMenu, updateMenuRotation, resetMenuOverrides } from "../utils/menuUtils";
-import { DAY_ORDER, MEAL_ORDER, MEAL_NAMES, getMenuRotationKey } from "../data/menuData";
+import { DAY_ORDER, MEAL_ORDER, MEAL_NAMES, getMenuImportRotationKey } from "../data/menuData";
 import { DISHES_CATALOG, getDishName } from "../data/dishesCatalog";
 import { useMenuOverrides } from "../hooks/useMenuOverrides";
 import { getMealPackages, applyMealPackage } from "../utils/mealPackages";
 import { useSiteClock } from "../hooks/useSiteClock";
+import { useTheme } from "../context/ThemeContext";
 import "./AdminPanel.css";
 
 const MONTH_NAMES = [
@@ -148,11 +149,17 @@ export default function AdminPanel() {
     return <PassphraseGate onUnlock={() => setIsAuthed(true)} />;
   }
 
-  return <AdminPanelContent />;
+  return <AdminPanelContent onLogout={() => {
+    sessionStorage.removeItem("messmate_admin_auth");
+    setIsAuthed(false);
+  }} />;
 }
 
-function AdminPanelContent() {
+function AdminPanelContent({ onLogout }) {
   const { now: today } = useSiteClock();
+  const { theme, toggleTheme } = useTheme();
+  const uploadInputRef = useRef(null);
+  const editorRef = useRef(null);
   const [selectedDate, setSelectedDate] = useState(today);
   const [startDateOffset, setStartDateOffset] = useState(-3);
 
@@ -174,8 +181,13 @@ function AdminPanelContent() {
   const [selectedExcelSheet, setSelectedExcelSheet] = useState("");
   const [excelError, setExcelError] = useState("");
   const [excelMessage, setExcelMessage] = useState("");
+  const [isReadingExcel, setIsReadingExcel] = useState(false);
   const [importRotation, setImportRotation] = useState("week_1_and_3");
   const [importConfirmed, setImportConfirmed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("dashboard");
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   // Dev tool: reset install state toast
   const [resetInstallToast, setResetInstallToast] = useState(false);
@@ -190,6 +202,68 @@ function AdminPanelContent() {
     d.setDate(baseDate.getDate() + i);
     datesList.push(d);
   }
+
+  const weekStart = new Date(selectedDate);
+  weekStart.setDate(selectedDate.getDate() - ((selectedDate.getDay() + 6) % 7));
+  const weekPreview = DAY_ORDER.map((day, index) => {
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate() + index);
+    return { day, date, menu: getDayMenu(day, date, overrides) };
+  });
+  const totalMealsThisWeek = weekPreview.reduce((count, item) =>
+    count + MEAL_ORDER.filter((meal) => Boolean(item.menu?.[meal])).length, 0);
+  const historyGroups = new Map();
+  Object.entries(overrides || {}).forEach(([key, menu]) => {
+    const updatedAt = Number(menu?.updatedAt);
+    if (!updatedAt) return;
+    const rest = key.split("_");
+    const day = rest.at(-1);
+    const rotation = key.includes("week_1_and_3") ? "Weeks 1 & 3" : key.includes("week_2_and_4") ? "Weeks 2 & 4" : "Menu";
+    const eventMinute = Math.floor(updatedAt / 60000);
+    const groupId = `${rotation}_${eventMinute}`;
+    const group = historyGroups.get(groupId) || {
+      id: groupId,
+      rotation,
+      days: new Set(),
+      timestamp: new Date(updatedAt),
+      isConfirmed: true,
+    };
+    if (day) group.days.add(day);
+    if (updatedAt > group.timestamp.getTime()) group.timestamp = new Date(updatedAt);
+    group.isConfirmed = group.isConfirmed && Boolean(menu.isConfirmed);
+    historyGroups.set(groupId, group);
+  });
+  const historyEntries = [...historyGroups.values()]
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .slice(0, 5)
+    .map((group) => {
+      const monthYear = `${MONTH_NAMES[group.timestamp.getMonth()]} ${group.timestamp.getFullYear()}`;
+      return {
+        ...group,
+        label: `${monthYear} menu update`,
+        detail: `${group.rotation} · ${group.days.size} ${group.days.size === 1 ? "day" : "days"} · ${group.timestamp.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`,
+      };
+    });
+
+  const navigateToSection = (section) => {
+    setActiveSection(section);
+    setMobileNavOpen(false);
+    if (section === "admin-settings") setAdvancedOpen(true);
+    window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+  };
+
+  const scrollToMealEditor = (mealKey) => {
+    setActiveMealEdit(mealKey);
+    editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleDateInput = (event) => {
+    if (!event.target.value) return;
+    const nextDate = new Date(`${event.target.value}T12:00:00`);
+    const delta = Math.round((Date.UTC(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate()) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+    setStartDateOffset(delta - 3);
+    handleDateSelect(nextDate);
+  };
 
   const handleDateSelect = (dateObj) => {
     setSelectedDate(dateObj);
@@ -262,12 +336,18 @@ function AdminPanelContent() {
   };
 
   const handleExcelFile = async (event) => {
-    const file = event.target.files?.[0];
+    const file = event.dataTransfer?.files?.[0] || event.target.files?.[0];
+    if (event.target?.type === "file") event.target.value = "";
     setExcelError("");
     setExcelMessage("");
     setExcelSheets([]);
     setSelectedExcelSheet("");
     if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+      setExcelError("Choose an .xlsx workbook to import the menu.");
+      return;
+    }
+    setIsReadingExcel(true);
     try {
       const { readExcelMenu } = await import("../utils/excelMenuImport");
       const sheets = await readExcelMenu(file);
@@ -281,6 +361,8 @@ function AdminPanelContent() {
       setSelectedExcelSheet(matching?.name || sheets[0].name);
     } catch (error) {
       setExcelError(error.message || "Could not read this Excel menu.");
+    } finally {
+      setIsReadingExcel(false);
     }
   };
 
@@ -291,7 +373,7 @@ function AdminPanelContent() {
     let matchingDate = null;
     for (let day = 1; day <= 31; day += 1) {
       const candidate = new Date(publishDate.getFullYear(), publishDate.getMonth(), day);
-      if (candidate.getMonth() === publishDate.getMonth() && getMenuRotationKey(candidate) === importRotation) {
+      if (candidate.getMonth() === publishDate.getMonth() && getMenuImportRotationKey(candidate) === importRotation) {
         matchingDate = candidate;
         break;
       }
@@ -343,7 +425,34 @@ function AdminPanelContent() {
   const selectedFood = safeDayMenu[activeMealEdit]?.food || [];
 
   return (
-    <div className="admin-page page-enter">
+      <div className="manager-dashboard admin-page page-enter">
+      <AnimatePresence>
+        {mobileNavOpen && <motion.button className="manager-sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}
+      </AnimatePresence>
+      <aside className={`manager-sidebar ${mobileNavOpen ? "is-open" : ""}`}>
+        <Link to="/" className="manager-brand" aria-label="MessMate student menu">
+          <span className="manager-brand-mark"><Utensils size={22} /></span>
+          <span><strong>MessMate</strong><small>Smart Mess Manager</small></span>
+        </Link>
+        <p className="manager-nav-caption">WORKSPACE</p>
+        <nav className="manager-nav" aria-label="Manager dashboard">
+          {[
+            ["dashboard", LayoutDashboard, "Dashboard"],
+            ["menu-management", Utensils, "Manage Menu"],
+            ["excel-import", Upload, "Upload Excel"],
+            ["meal-history", History, "Meal History"],
+            ["admin-settings", Settings, "Settings"],
+          ].map(([section, Icon, label]) => (
+            <button key={section} type="button" className={`manager-nav-link ${activeSection === section ? "active" : ""}`} onClick={() => navigateToSection(section)} aria-current={activeSection === section ? "page" : undefined}>
+              <Icon size={18} /><span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="manager-sidebar-note"><span className="manager-sidebar-note-icon"><Coffee size={20} /></span><strong>Good food,<br />good mood.</strong><span>United Homes · Karnavati</span></div>
+        <button type="button" className="manager-nav-link manager-logout" onClick={onLogout}><LogOut size={18} /><span>Log out</span></button>
+      </aside>
+
+      <main className="manager-main" id="dashboard">
       {/* Floating Auto-Save Toast */}
       <AnimatePresence>
         {autoSaveToast && (
@@ -360,28 +469,20 @@ function AdminPanelContent() {
         )}
       </AnimatePresence>
 
-      <div className="admin-header">
-        <Link to="/" className="admin-back-link"><ChevronLeft size={16} /> Back to today’s menu</Link>
-        <div className="admin-badge">
-          <Shield size={15} /> Mess Manager Portal
+      <header className="manager-topbar">
+        <button className="manager-mobile-menu" type="button" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation"><MenuIcon size={21} /></button>
+        <div className="manager-greeting"><p>MESS MANAGER PORTAL</p><h1>Welcome back, Mess Manager!</h1><span>Here’s your menu at a glance.</span></div>
+        <div className="manager-topbar-actions">
+          <label className="manager-date-picker"><CalendarDays size={17} /><span>{selectedDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}</span><input type="date" value={`${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`} onChange={handleDateInput} aria-label="Select menu date" /></label>
         </div>
-        <h1 className="admin-title">Manage the menu</h1>
-        <p className="admin-subtitle">
-          Choose a date and meal, then apply a weekly menu package or edit individual dishes.
-          Edits save automatically.
-        </p>
-        <p className="admin-save-status" role="status" aria-live="polite">
-          {isSaving ? "Saving changes…" : "Changes apply immediately to the selected date"}
-        </p>
-      </div>
+      </header>
 
-      {/* Month Title */}
-      <div className="messit-calendar-header" style={{ margin: "10px 0 14px" }}>
-        <h2 className="messit-month-title">{formattedMonthYear}</h2>
-      </div>
+      <div className="manager-content">
+      <section className="manager-management-section" id="menu-management">
+      <div className="manager-section-heading"><div><span className="manager-eyebrow"><Shield size={14} /> MENU WORKSPACE</span><h2>Manage the Menu</h2><p>Choose a date and meal, then apply a weekly menu package or edit individual dishes.</p></div><span className="manager-live-state"><span /> {isSaving ? "Saving changes…" : "Changes sync automatically"}</span></div>
 
       {/* Calendar Date Strip */}
-      <div className="messit-date-carousel" style={{ marginBottom: "20px" }}>
+      <div className="manager-date-carousel">
         <button className="messit-nav-arrow" onClick={handlePrevDays} aria-label="Previous">
           <ChevronLeft size={20} />
         </button>
@@ -413,37 +514,80 @@ function AdminPanelContent() {
         </button>
       </div>
 
-      {/* Selected Date & Confirmation Status Card */}
-      <div className="admin-card">
-        <div className="admin-card-row">
-          <div>
-            <h3 className="admin-card-day">{formattedSelectedDate}</h3>
-            <p className="admin-card-sub">
-              Menu Status:{" "}
-              <strong style={{ color: safeDayMenu.isConfirmed ? "#10B981" : "#F59E0B" }}>
-                {safeDayMenu.isConfirmed ? "Confirmed Menu" : "Planned Menu (Subject to change)"}
-              </strong>
-            </p>
-          </div>
-
-          <button
-            className={`admin-toggle-switch ${safeDayMenu.isConfirmed ? "confirmed" : "planned"}`}
-            onClick={handleConfirmationToggle}
-            disabled={isSaving}
-            aria-pressed={!!safeDayMenu.isConfirmed}
-            aria-label={safeDayMenu.isConfirmed ? "Mark menu as planned" : "Confirm this menu"}
-          >
-            {safeDayMenu.isConfirmed ? (
-              <>
-                <CheckCircle size={14} /> Confirmed
-              </>
-            ) : (
-              <>
-                <AlertCircle size={14} /> Planned
-              </>
-            )}
-          </button>
+      <div className="manager-overview-grid">
+        <div className="manager-meal-grid">
+          {MEAL_ORDER.map((mealKey) => {
+            const icons = { breakfast: Sun, lunch: Utensils, hitea: Coffee, dinner: Moon };
+            const MealIcon = icons[mealKey];
+            const meal = safeDayMenu[mealKey];
+            const food = (meal?.food || []).map(getDishName);
+            return <article className={`manager-meal-card tone-${mealKey}`} key={mealKey}>
+              <div className="manager-meal-card-top"><span className="manager-meal-icon"><MealIcon size={22} /></span><span className="manager-meal-count">{food.length}</span></div>
+              <h3>{MEAL_NAMES[mealKey]}</h3>
+              <p className="manager-meal-summary">{food.length ? food.slice(0, 4).join(" · ") : "No dishes added yet"}</p>
+              <button type="button" className="manager-meal-action" onClick={() => scrollToMealEditor(mealKey)}>View details <ArrowRight size={15} /></button>
+            </article>;
+          })}
         </div>
+        <aside className="manager-stats-card" aria-label="Quick stats">
+          <div className="manager-stats-heading"><span><LayoutDashboard size={18} /></span><h3>Quick Stats</h3></div>
+          <div className="manager-stat-row"><span className="manager-stat-icon stat-orange"><Utensils size={18} /></span><div><small>Total meals this week</small><strong>{totalMealsThisWeek}</strong><span>Across available menu days</span></div></div>
+          <div className="manager-stat-row"><span className="manager-stat-icon stat-green"><CircleCheck size={18} /></span><div><small>Menu status</small><strong className="manager-stat-pill">{resolvedDayMenu ? "Active" : "Unavailable"}</strong><span>{formattedSelectedDate}</span></div></div>
+          <div className="manager-stat-row"><span className="manager-stat-icon stat-purple"><Shield size={18} /></span><div><small>Menu confirmation</small><strong className={`manager-stat-pill ${resolvedDayMenu && safeDayMenu.isConfirmed ? "confirmed" : "planned"}`}>{resolvedDayMenu ? (safeDayMenu.isConfirmed ? "Confirmed" : "Planned") : "Unavailable"}</strong><span>Selected date</span></div></div>
+        </aside>
+      </div>
+      </section>
+
+      <div className="manager-lower-grid">
+      <section className="manager-panel excel-menu-import" id="excel-import" aria-labelledby="excel-import-title">
+        <div className="manager-panel-heading"><span className="manager-panel-icon excel"><FileSpreadsheet size={20} /></span><div><h2 id="excel-import-title">Update from Excel</h2><p>Upload a rotation workbook and review the menu before publishing.</p></div></div>
+        <div className={`excel-drop-zone ${isDraggingFile ? "is-dragging" : ""}`} onDragEnter={(event) => { event.preventDefault(); setIsDraggingFile(true); }} onDragOver={(event) => event.preventDefault()} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsDraggingFile(false); }} onDrop={(event) => { event.preventDefault(); setIsDraggingFile(false); handleExcelFile(event); }}>
+          <span className="excel-drop-icon"><CloudUpload size={26} /></span><strong>{isReadingExcel ? "Reading your workbook…" : "Drag and drop your Excel file here"}</strong><span>or</span><button type="button" onClick={() => uploadInputRef.current?.click()} disabled={isSaving || isReadingExcel}>{isReadingExcel ? "Reading file" : "Choose file"}</button><small>Supported format: .xlsx</small>
+          <input ref={uploadInputRef} id="excel-menu-file" className="excel-file-input" type="file" accept=".xlsx" onChange={handleExcelFile} disabled={isSaving || isReadingExcel} />
+        </div>
+        {excelSheets.length > 0 && <div className="excel-import-controls">
+          <label>Select worksheet
+            <select value={selectedExcelSheet} onChange={(event) => setSelectedExcelSheet(event.target.value)} disabled={isSaving}>
+              {excelSheets.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>
+          <label>Apply this rotation
+            <select value={importRotation} onChange={(event) => setImportRotation(event.target.value)} disabled={isSaving}>
+              <option value="week_1_and_3">Weeks 1 &amp; 3</option>
+              <option value="week_2_and_4">Weeks 2 &amp; 4</option>
+            </select>
+          </label>
+          <label className="excel-confirm-toggle"><input type="checkbox" checked={importConfirmed} onChange={(event) => setImportConfirmed(event.target.checked)} disabled={isSaving} /> Mark as confirmed</label>
+          <p className="excel-target-month">Publishing to <strong>{formattedMonthYear}</strong></p>
+        </div>}
+        {selectedExcelSheet && <div className="excel-import-preview">
+          <div className="excel-preview-heading"><strong>Review detected menu</strong><span>{selectedExcelSheet}</span></div>
+          {DAY_ORDER.map((day) => {
+            const dayMenu = excelSheets.find(({ name }) => name === selectedExcelSheet)?.menu[day];
+            return <div className="excel-preview-day" key={day}><strong>{day}</strong><div>{MEAL_ORDER.map((meal) => <span key={meal}><small>{MEAL_NAMES[meal]} · {dayMenu?.[meal]?.food?.length || 0}</small>{(dayMenu?.[meal]?.food || []).slice(0, 2).map(getDishName).join(", ") || "—"}</span>)}</div></div>;
+          })}
+        </div>}
+        {excelError && <p className="excel-import-error" role="alert">{excelError}</p>}
+        {excelMessage && <p className="excel-import-success" role="status">{excelMessage}</p>}
+        {excelSheets.length > 0 && <button className="admin-save-btn excel-publish-btn" type="button" onClick={handlePublishExcelMenu} disabled={isSaving || !selectedExcelSheet}>
+          <Upload size={16} /> {isSaving ? "Publishing menu…" : `Publish menu to ${formattedMonthYear}`}
+        </button>}
+      </section>
+
+      <section className="manager-panel manager-week-preview" aria-labelledby="weekly-preview-title">
+        <div className="manager-panel-heading"><span className="manager-panel-icon preview"><Eye size={20} /></span><div><h2 id="weekly-preview-title">Menu Preview</h2><p>Week of {weekPreview[0].date.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p></div><span className={`manager-confirmation-badge ${resolvedDayMenu?.isConfirmed ? "confirmed" : "planned"}`}>{resolvedDayMenu ? (resolvedDayMenu.isConfirmed ? "Confirmed" : "Planned") : "No menu"}</span></div>
+        <div className="manager-week-list">{weekPreview.map(({ day, date, menu }) => <div className={`manager-week-row ${date.toDateString() === selectedDate.toDateString() ? "selected" : ""}`} key={day}>
+          <strong>{day}</strong><span className="manager-week-counts">{MEAL_ORDER.map((meal) => `${MEAL_NAMES[meal]} ${menu?.[meal]?.food?.length || 0}`).join(" · ")}</span><span className={`manager-week-status ${menu?.isConfirmed ? "confirmed" : "planned"}`}>{menu ? (menu.isConfirmed ? "Confirmed" : "Planned") : "—"}</span>
+        </div>)}</div>
+        <Link to="/calendar" className="manager-view-schedule">View full schedule <ArrowRight size={15} /></Link>
+      </section>
+      </div>
+
+      <section className="manager-editor-section" id="menu-editor" ref={editorRef}>
+      <div className="manager-editor-heading"><div><span className="manager-eyebrow">MEAL EDITOR</span><h2>{MEAL_NAMES[activeMealEdit]} · {formattedSelectedDate}</h2><p>Changes save to the selected date and sync to student devices.</p></div>
+        <button className={`admin-toggle-switch ${safeDayMenu.isConfirmed ? "confirmed" : "planned"}`} onClick={handleConfirmationToggle} disabled={isSaving || !resolvedDayMenu} aria-pressed={!!safeDayMenu.isConfirmed} aria-label={safeDayMenu.isConfirmed ? "Mark menu as planned" : "Confirm this menu"}>
+          {safeDayMenu.isConfirmed ? <><CheckCircle size={14} /> Confirmed</> : <><AlertCircle size={14} /> Planned</>}
+        </button>
       </div>
 
       {/* Meal Slot Tabs for Editing */}
@@ -570,42 +714,17 @@ function AdminPanelContent() {
       </section>
       </div>
 
-      {/* Reset Action */}
-      <details className="admin-maintenance">
-        <summary>Advanced settings</summary>
-      <section className="excel-menu-import" aria-labelledby="excel-import-title">
-        <div>
-          <h3 id="excel-import-title">Update from Excel</h3>
-          <p>Upload the weekly rotation workbook. Review the detected days and meals, then publish to {formattedMonthYear}.</p>
-        </div>
-        <label className="excel-file-label" htmlFor="excel-menu-file">Choose Excel workbook (.xlsx)</label>
-        <input id="excel-menu-file" className="excel-file-input" type="file" accept=".xlsx,.xls,.xlsm" onChange={handleExcelFile} disabled={isSaving} />
-        {excelSheets.length > 0 && <div className="excel-import-controls">
-          <label>Worksheet
-            <select value={selectedExcelSheet} onChange={(event) => setSelectedExcelSheet(event.target.value)} disabled={isSaving}>
-              {excelSheets.map(({ name }) => <option key={name} value={name}>{name}</option>)}
-            </select>
-          </label>
-          <label>Apply this rotation
-            <select value={importRotation} onChange={(event) => setImportRotation(event.target.value)} disabled={isSaving}>
-              <option value="week_1_and_3">Weeks 1 &amp; 3</option>
-              <option value="week_2_and_4">Weeks 2 &amp; 4</option>
-            </select>
-          </label>
-          <label className="excel-confirm-toggle"><input type="checkbox" checked={importConfirmed} onChange={(event) => setImportConfirmed(event.target.checked)} disabled={isSaving} /> Mark as confirmed</label>
-        </div>}
-        {selectedExcelSheet && <div className="excel-import-preview">
-          {DAY_ORDER.map((day) => {
-            const dayMenu = excelSheets.find(({ name }) => name === selectedExcelSheet)?.menu[day];
-            return <div key={day}><strong>{day}</strong><span>{MEAL_ORDER.map((meal) => `${MEAL_NAMES[meal]} ${dayMenu?.[meal]?.food?.length || 0}`).join(" · ")}</span></div>;
-          })}
-        </div>}
-        {excelError && <p className="excel-import-error" role="alert">{excelError}</p>}
-        {excelMessage && <p className="excel-import-success" role="status">{excelMessage}</p>}
-        {excelSheets.length > 0 && <button className="admin-save-btn excel-publish-btn" type="button" onClick={handlePublishExcelMenu} disabled={isSaving || !selectedExcelSheet}>
-          <Check size={16} /> {isSaving ? "Publishing menu…" : `Publish to ${formattedMonthYear}`}
-        </button>}
       </section>
+
+      <section className="manager-panel manager-history" id="meal-history" aria-labelledby="meal-history-title">
+        <div className="manager-panel-heading"><span className="manager-panel-icon history"><History size={20} /></span><div><h2 id="meal-history-title">Menu update history</h2><p>Recent menu changes, grouped by when they were saved.</p></div></div>
+        {historyEntries.length ? <div className="manager-history-list">{historyEntries.map((item) => <div className="manager-history-row" key={item.id}><span className="manager-history-icon"><Clock3 size={16} /></span><div><strong>{item.label}</strong><small>{item.detail}</small></div><span className={`manager-confirmation-badge ${item.isConfirmed ? "confirmed" : "planned"}`}>{item.isConfirmed ? "Confirmed" : "Planned"}</span></div>)}</div> : <p className="manager-empty-state">No saved menu updates are available yet.</p>}
+      </section>
+
+      <section className="manager-settings-section" id="admin-settings" aria-labelledby="manager-settings-title">
+        <div className="manager-settings-heading"><div><span className="manager-eyebrow">PREFERENCES &amp; MAINTENANCE</span><h2 id="manager-settings-title">Settings</h2></div><button type="button" className="manager-theme-toggle" onClick={toggleTheme}><SunMoon size={17} /> Switch to {theme === "dark" ? "light" : "dark"} mode</button></div>
+        <details className="admin-maintenance" open={advancedOpen} onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}>
+          <summary>Advanced settings</summary>
       <div className="admin-actions">
         <div><h3>Reset all menus</h3><p>Remove custom edits for every date on all devices.</p></div>
         <button className="admin-reset-btn" onClick={handleReset} disabled={isSaving}>
@@ -664,6 +783,9 @@ function AdminPanelContent() {
         </button>
       </div>
       </details>
+      </section>
+      </div>
+      </main>
     </div>
   );
 }

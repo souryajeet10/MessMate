@@ -72,10 +72,11 @@ export async function updateDayMenu(dayName, dayObj, date = new Date()) {
 export async function updateMenuRotation(date, weekMenu) {
   const current = readLocalCache();
   const updates = {};
+  const updatedAt = Date.now();
   for (const [dayName, dayMenu] of Object.entries(weekMenu)) {
     const key = getMenuOverrideKey(dayName, date);
     if (!key) continue;
-    const updatedDay = { ...dayMenu, updatedAt: Date.now() };
+    const updatedDay = { ...dayMenu, updatedAt };
     current[key] = updatedDay;
     updates[`menu_overrides/${key}`] = updatedDay;
   }

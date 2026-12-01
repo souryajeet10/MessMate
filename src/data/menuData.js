@@ -443,11 +443,11 @@ export function isDiwaliHoliday(date = new Date()) {
 
 export function getMenuRotationKey(date = new Date()) {
   const month = date.getMonth();
+  const decemberRepeat = date.getFullYear() === 2026 && month === 11;
   // November service dates retain the existing holiday closure.
   const novemberExtension = date.getFullYear() === 2026 && month === 10 &&
     (date.getDate() <= 5 || date.getDate() >= 16);
-  const novemberHoliday = date.getFullYear() === 2026 && month === 10 && !novemberExtension;
-  if (novemberHoliday) return null;
+  if (month !== 7 && month !== 8 && month !== 9 && !novemberExtension && !decemberRepeat) return null;
 
   // Weeks run Monday–Sunday. The partial week containing the 1st is week 1.
   const firstDay = new Date(date.getFullYear(), month, 1);
@@ -460,8 +460,19 @@ export function getMenuRotationKey(date = new Date()) {
   return weekNumber % 2 === 1 ? "week_1_and_3" : "week_2_and_4";
 }
 
+/** Return the monthly parity for a manually imported menu, including future months. */
+export function getMenuImportRotationKey(date = new Date()) {
+  const builtInRotation = getMenuRotationKey(date);
+  if (builtInRotation) return builtInRotation;
+  if (date.getFullYear() === 2026 && date.getMonth() === 10 && date.getDate() >= 6 && date.getDate() <= 15) return null;
+  const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+  const mondayOffset = (firstDay.getDay() + 6) % 7;
+  const weekNumber = Math.floor((date.getDate() - 1 + mondayOffset) / 7) + 1;
+  return weekNumber % 2 === 1 ? "week_1_and_3" : "week_2_and_4";
+}
+
 export function getMenuOverrideKey(dayName, date = new Date()) {
-  const rotationKey = getMenuRotationKey(date);
+  const rotationKey = getMenuImportRotationKey(date);
   if (!rotationKey) return null;
   const month = String(date.getMonth() + 1).padStart(2, "0");
   // The November even-week menu replaces October fallback dishes. Previously

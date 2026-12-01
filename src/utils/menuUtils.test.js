@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { getMenuOverrideKey, getMenuForDate } from "../data/menuData.js";
 
 const writes = [];
+const bulkWrites = [];
 mock.module("../services/firebase.js", { namedExports: { db: {} } });
 mock.module("firebase/database", { namedExports: {
   ref: (_db, path) => path,
   set: async (path, data) => { writes.push({ path, data }); },
+  update: async (path, data) => { bulkWrites.push({ path, data }); },
   remove: async () => {},
 } });
 const cache = new Map();
@@ -15,7 +17,7 @@ globalThis.localStorage = {
   setItem: (key, value) => cache.set(key, value),
   removeItem: (key) => cache.delete(key),
 };
-const { getDayMenu, updateDayMenu, setDayConfirmation } = await import("./menuUtils.js");
+const { getDayMenu, updateDayMenu, setDayConfirmation, updateMenuRotation } = await import("./menuUtils.js");
 const date = new Date(2026, 8, 14);
 
 test("September 14 ignores legacy August overrides and shows the published lunch", () => {
@@ -43,6 +45,24 @@ test("manager edits and confirmations use the same month-scoped read/write key",
   assert.notEqual(getMenuOverrideKey("Monday", new Date(2027, 8, 14)), key);
   assert.equal(getMenuOverrideKey("Monday", new Date(2026, 9, 5)), "2026_10_week_2_and_4_Monday");
   assert.equal(getMenuOverrideKey("Monday", new Date(2026, 10, 6)), null);
+});
+
+test("Excel menu publication writes all seven day overrides in one update", async () => {
+  const publishDate = new Date(2027, 0, 5);
+  const rotation = Object.fromEntries(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => [day, {
+    isConfirmed: true,
+    breakfast: { timing: { start: "6:30 AM", end: "9:00 AM" }, food: ["test-breakfast"], beverages: [] },
+    lunch: day === "Sunday" ? null : { timing: { start: "12:00 PM", end: "2:30 PM" }, food: ["test-lunch"], beverages: [] },
+    hitea: { timing: { start: "5:30 PM", end: "6:30 PM" }, food: ["test-snack"], beverages: [] },
+    dinner: { timing: { start: "8:00 PM", end: "9:30 PM" }, food: ["test-dinner"], beverages: [] },
+  }]));
+
+  const count = await updateMenuRotation(publishDate, rotation);
+  assert.equal(count, 7);
+  assert.equal(bulkWrites.at(-1).path, undefined);
+  assert.equal(Object.keys(bulkWrites.at(-1).data).length, 7);
+  assert.equal(getDayMenu("Monday", publishDate).breakfast.food[0], "test-breakfast");
+  assert.equal(getDayMenu("Sunday", new Date(2027, 0, 10)).lunch, null);
 });
 
 test("dinner keeps the published theme when a saved edit only changes dishes", () => {

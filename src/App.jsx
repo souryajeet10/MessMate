@@ -41,10 +41,10 @@ function AppContent() {
 
   return (
     <div className={`app-layout${location.pathname === "/" ? " app-layout-home" : ""}`}>
-      {!isWelcomePage && (
+      {!isWelcomePage && !isAdminPage && (
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       )}
-      {!isWelcomePage && hasWelcomed && (
+      {!isWelcomePage && !isAdminPage && hasWelcomed && (
         <DesktopNav onMenuClick={() => setSidebarOpen(true)} />
       )}
 
@@ -79,7 +79,7 @@ function AppContent() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {!isWelcomePage && <Footer />}
+      {!isWelcomePage && !isAdminPage && <Footer />}
       {!isWelcomePage && !isAdminPage && hasWelcomed && <BottomNav />}
       {/* Keep install listeners mounted through welcome and route changes. */}
       <InstallPrompt />
