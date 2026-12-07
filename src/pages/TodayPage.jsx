@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calendar, ChevronLeft, ChevronRight, Share2 } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getDayMenu, getTodayName, getMealStatus } from "../utils/menuUtils";
 import { MEAL_ORDER } from "../data/menuData";
@@ -9,7 +9,6 @@ import Header from "../components/Header";
 import Brand from "../components/Brand";
 import MealCard from "../components/MealCard";
 import NoMenuBanner from "../components/NoMenuBanner";
-import ShareMenuModal from "../components/ShareMenuModal";
 import { useSiteClock } from "../hooks/useSiteClock";
 import "./TodayPage.css";
 
@@ -22,7 +21,6 @@ export default function TodayPage({ onMenuClick }) {
   const { now: today } = useSiteClock();
 
   const [dayOffset, setDayOffset] = useState(0);
-  const [shareOpen, setShareOpen] = useState(false);
   const { overrides } = useMenuOverrides();
 
   // Reset scroll to top on mount
@@ -135,15 +133,6 @@ export default function TodayPage({ onMenuClick }) {
           {dayMenu && (
             <div className="today-menu-info" aria-label="Last menu update">
               <span>Last updated: {menuLastUpdated}</span>
-              <button
-                type="button"
-                className="share-menu-btn"
-                onClick={() => setShareOpen(true)}
-                id="today-share-menu-btn"
-              >
-                <Share2 size={14} aria-hidden="true" />
-                <span>Share menu</span>
-              </button>
             </div>
           )}
 
@@ -187,15 +176,6 @@ export default function TodayPage({ onMenuClick }) {
       <div className="brand-watermark" aria-hidden="true">
         <Brand />
       </div>
-
-      <ShareMenuModal
-        isOpen={shareOpen}
-        onClose={() => setShareOpen(false)}
-        date={selectedDate}
-        dayName={selectedDayName}
-        dayMenu={dayMenu}
-        isToday={isToday}
-      />
     </div>
   );
 }
