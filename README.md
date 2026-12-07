@@ -13,15 +13,18 @@ It helps students quickly find **what is actually being served**, while clearly 
 ### 👨‍🎓 For Students
 
 * **Today's Live Menu** — See what's being served right now, what's coming up, and what's already ended.
-* **Calendar View** — Browse the full week's menu using a swipeable date selector.
+* **Calendar View** — Browse the current month's menus with a horizontally scrollable date selector.
 * **Planned vs Confirmed Menu** — Easily identify whether a menu is planned or officially confirmed.
 * **Meal Timings** — Quickly check breakfast, lunch, snacks, and dinner timings.
 * **Last Updated** — See when the menu was most recently updated.
 * **Dark Mode** — Switch between light and dark themes.
 * **PWA / Home Screen** — Install MESS MATE directly on your phone's home screen for quick access.
+* **Share with Friends** — Share the menu with its image card from the footer.
+* **Share Menu (dev branch)** — Create a shareable menu card from the Today view.
 
 ### 👨‍🍳 For Mess Administration
 
+* **Excel Menu Upload** — Upload an Excel sheet to update the menu.
 * **Quick Menu Updates** — Update the current day's menu in seconds.
 * **Real-Time Sync** — Changes are reflected instantly for students.
 * **Menu Status** — Mark meals as Planned or Confirmed.
@@ -97,7 +100,7 @@ MESS MATE follows a modern product-oriented design philosophy inspired by:
 | ---------------- | ----------------------------- |
 | **React**        | Frontend                      |
 | **Vite**         | Development & build tooling   |
-| **Tailwind CSS** | Styling                       |
+| **CSS**          | Responsive styling and themes |
 | **PWA**          | Installable mobile experience |
 | **Vercel**       | Deployment                    |
 
@@ -146,13 +149,13 @@ Mess administration can:
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/MESSMATE.git
+git clone https://github.com/souryajeet10/MessMate.git
 ```
 
 Navigate into the project:
 
 ```bash
-cd MESSMATE
+cd MessMate
 ```
 
 Install dependencies:
