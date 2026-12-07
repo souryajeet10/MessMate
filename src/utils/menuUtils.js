@@ -197,6 +197,7 @@ export function getDayMenu(dayName, date = new Date(), overrides = null) {
 
     return applyDateMenuException({
       ...baseDayMenu,
+      updatedAt: overrideDay.updatedAt ?? baseDayMenu.updatedAt,
       isConfirmed: overrideDay.isConfirmed ?? baseDayMenu.isConfirmed,
       breakfast: mergeMeal("breakfast"),
       lunch: mergeMeal("lunch"),

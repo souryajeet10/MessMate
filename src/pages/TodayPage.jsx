@@ -13,7 +13,7 @@ import "./TodayPage.css";
 
 // Change this public date only when the site owner explicitly requests it.
 // Admin saves and the current clock must not update this label automatically.
-const MENU_LAST_UPDATED = "1 Dec 2026";
+const MENU_LAST_UPDATED = "7 Dec 2026";
 
 export default function TodayPage({ onMenuClick }) {
   const navigate = useNavigate();
@@ -33,6 +33,9 @@ export default function TodayPage({ onMenuClick }) {
 
   const selectedDayName = getTodayName(selectedDate);
   const dayMenu = getDayMenu(selectedDayName, selectedDate, overrides);
+  const menuLastUpdated = dayMenu?.updatedAt
+    ? new Date(dayMenu.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    : MENU_LAST_UPDATED;
   const isToday = dayOffset === 0;
 
   const formattedDate = selectedDate.toLocaleDateString("en-IN", {
@@ -128,7 +131,7 @@ export default function TodayPage({ onMenuClick }) {
 
           {dayMenu && (
             <div className="today-menu-info" aria-label="Last menu update">
-              <span>Last updated: {MENU_LAST_UPDATED}</span>
+              <span>Last updated: {menuLastUpdated}</span>
             </div>
           )}
 
