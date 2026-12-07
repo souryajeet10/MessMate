@@ -1,48 +1,72 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Copy, Download, Share2, X } from "lucide-react";
-import { renderMenuShareImage } from "../utils/shareMenuImage";
+import { Copy, Download, Share2, X } from "lucide-react";
+import { MEAL_NAMES, MEAL_ORDER } from "../data/menuData";
+import ShareCard from "./ShareCard";
+import { useShareImage } from "../hooks/useShareImage";
 
-export default function ShareMenuModal({ isOpen, onClose, date, dayName, dayMenu, isToday = false }) {
-  const [blob, setBlob] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
+export default function ShareMenuModal({
+  isOpen,
+  onClose,
+  date,
+  dayName,
+  dayMenu,
+  initialMode = "day",
+  initialMealKey = null,
+}) {
+  const availableMeals = dayMenu
+    ? MEAL_ORDER.filter((key) => Boolean(dayMenu[key]))
+    : [];
+  const defaultMealKey =
+    (initialMealKey && dayMenu?.[initialMealKey] ? initialMealKey : null) ||
+    availableMeals[0] ||
+    null;
 
-  const dateStamp = date
-    ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
-    : "menu";
-  const fileName = `messmate-menu-${dateStamp}.png`;
+  const [mode, setMode] = useState(initialMode);
+  const [selectedMealKey, setSelectedMealKey] = useState(defaultMealKey);
+  const cardRef = useRef(null);
 
   useEffect(() => {
-    if (!isOpen || !dayMenu) return;
+    if (!isOpen) return;
+    setMode(initialMode === "meal" && defaultMealKey ? "meal" : "day");
+    setSelectedMealKey(defaultMealKey);
+  }, [isOpen, initialMode, defaultMealKey]);
 
-    let cancelled = false;
-    let generatedUrl = "";
+  const activeMealKey = selectedMealKey && dayMenu?.[selectedMealKey] ? selectedMealKey : defaultMealKey;
+  const activeMealTitle = activeMealKey
+    ? dayMenu?.[activeMealKey]?.title || MEAL_NAMES[activeMealKey] || activeMealKey
+    : "";
 
-    setBlob(null);
-    setPreviewUrl("");
-    setError("");
-    setCopied(false);
+  const {
+    generating,
+    previewUrl,
+    error,
+    toast,
+    dismissToast,
+    generateImage,
+    clearPreview,
+    shareImage,
+    copyImage,
+    downloadImage,
+    canNativeShare,
+    canCopyImage,
+  } = useShareImage({
+    cardRef,
+    date,
+    mode,
+    mealTitle: activeMealTitle,
+  });
 
-    renderMenuShareImage({ date, dayName, dayMenu, isToday })
-      .then((nextBlob) => {
-        if (cancelled) return;
-        generatedUrl = URL.createObjectURL(nextBlob);
-        setBlob(nextBlob);
-        setPreviewUrl(generatedUrl);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError("Could not generate the menu image. Please try again.");
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      if (generatedUrl) URL.revokeObjectURL(generatedUrl);
-    };
-  }, [isOpen, date, dayName, dayMenu, isToday]);
+  useEffect(() => {
+    if (!isOpen || !dayMenu) {
+      clearPreview();
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => {
+      generateImage();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isOpen, dayMenu, mode, activeMealKey, generateImage, clearPreview]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -53,125 +77,160 @@ export default function ShareMenuModal({ isOpen, onClose, date, dayName, dayMenu
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  const toastPortal = toast
+    ? createPortal(
+      <div
+        className={`share-toast ${toast.type === "error" ? "is-error" : "is-success"}`}
+        role="status"
+        aria-live="polite"
+        onClick={dismissToast}
+      >
+        {toast.message}
+      </div>,
+      document.body
+    )
+    : null;
 
-  const canShareFiles = (() => {
-    if (!blob || typeof navigator === "undefined" || !navigator.share || !navigator.canShare) {
-      return false;
-    }
-    try {
-      const testFile = new File([blob], fileName, { type: "image/png" });
-      return navigator.canShare({ files: [testFile] });
-    } catch {
-      return false;
-    }
-  })();
+  if (!isOpen) return toastPortal;
 
-  const canCopyImage =
-    typeof navigator !== "undefined" &&
-    typeof ClipboardItem !== "undefined" &&
-    Boolean(navigator.clipboard?.write);
+  return (
+    <>
+      {toastPortal}
+      {createPortal(
+        <div
+          className="share-sheet-overlay"
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Share menu options"
+        >
+          <ShareCard
+            ref={cardRef}
+            date={date}
+            dayName={dayName}
+            dayMenu={dayMenu}
+            mode={mode}
+            mealKey={activeMealKey}
+          />
 
-  const handleNativeShare = async () => {
-    if (!blob) return;
-    const file = new File([blob], fileName, { type: "image/png" });
-    const formattedDate = date.toLocaleDateString("en-IN", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-    });
-    try {
-      await navigator.share({
-        files: [file],
-        title: `MessMate Menu — ${formattedDate}`,
-        text: `Mess menu for ${formattedDate} (messmate@UH)`,
-      });
-    } catch (err) {
-      if (err?.name !== "AbortError") {
-        setError("Sharing failed. You can download or copy the image instead.");
-      }
-    }
-  };
+          <div className="share-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="share-sheet-handle" aria-hidden="true" />
 
-  const handleCopyImage = async () => {
-    if (!blob || !canCopyImage) return;
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError("Could not copy image to clipboard. Try downloading it instead.");
-    }
-  };
+            <div className="share-sheet-header">
+              <div>
+                <h2 className="share-sheet-title">Share Menu</h2>
+                <p className="share-sheet-subtitle">Send a clean menu card to WhatsApp groups</p>
+              </div>
+              <button
+                type="button"
+                className="share-sheet-close"
+                onClick={onClose}
+                aria-label="Close share sheet"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-  const handleDownload = () => {
-    if (!previewUrl) return;
-    const link = document.createElement("a");
-    link.href = previewUrl;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
+            <div className="share-sheet-options" role="radiogroup" aria-label="Share format">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={mode === "day"}
+                className={`share-option-btn ${mode === "day" ? "active" : ""}`}
+                onClick={() => setMode("day")}
+                id="share-option-full-day"
+              >
+                Share full day
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={mode === "meal"}
+                className={`share-option-btn ${mode === "meal" ? "active" : ""}`}
+                onClick={() => setMode("meal")}
+                disabled={!activeMealKey}
+                id="share-option-this-meal"
+              >
+                Share this meal{activeMealTitle ? ` (${activeMealTitle})` : ""}
+              </button>
+            </div>
 
-  return createPortal(
-    <div className="share-modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Share menu image">
-      <div className="share-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="share-modal-header">
-          <div>
-            <h2 className="share-modal-title">Share Menu</h2>
-            <p className="share-modal-subtitle">Ready to post in your WhatsApp group</p>
+            {mode === "meal" && availableMeals.length > 1 && (
+              <div className="share-meal-selector" aria-label="Select meal to share">
+                {availableMeals.map((key) => {
+                  const label = dayMenu?.[key]?.title || MEAL_NAMES[key] || key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`share-meal-pill ${activeMealKey === key ? "active" : ""}`}
+                      onClick={() => setSelectedMealKey(key)}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="share-sheet-preview">
+              {error ? (
+                <p className="share-sheet-status share-sheet-error">{error}</p>
+              ) : previewUrl ? (
+                <img src={previewUrl} alt="Generated WhatsApp menu card preview" className="share-sheet-img" />
+              ) : (
+                <p className="share-sheet-status">Creating image...</p>
+              )}
+            </div>
+
+            <div className="share-sheet-actions">
+              <button
+                type="button"
+                className="share-action-btn share-action-primary"
+                onClick={shareImage}
+                disabled={generating || !previewUrl}
+                id="share-primary-action-btn"
+              >
+                {canNativeShare ? <Share2 size={17} aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
+                <span>
+                  {generating
+                    ? "Creating image..."
+                    : canNativeShare
+                      ? "Share to WhatsApp"
+                      : "Download PNG"}
+                </span>
+              </button>
+
+              {canCopyImage && (
+                <button
+                  type="button"
+                  className="share-action-btn"
+                  onClick={copyImage}
+                  disabled={generating || !previewUrl}
+                  id="share-copy-image-btn"
+                >
+                  <Copy size={17} aria-hidden="true" />
+                  <span>Copy image</span>
+                </button>
+              )}
+
+              {canNativeShare && (
+                <button
+                  type="button"
+                  className="share-action-btn"
+                  onClick={downloadImage}
+                  disabled={generating || !previewUrl}
+                  aria-label="Download PNG"
+                >
+                  <Download size={17} aria-hidden="true" />
+                  <span>Save</span>
+                </button>
+              )}
+            </div>
           </div>
-          <button type="button" className="share-modal-close" onClick={onClose} aria-label="Close share dialog">
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="share-modal-preview">
-          {error ? (
-            <p className="share-modal-status share-modal-error">{error}</p>
-          ) : previewUrl ? (
-            <img src={previewUrl} alt="Generated menu card preview" className="share-modal-img" />
-          ) : (
-            <p className="share-modal-status">Generating menu image…</p>
-          )}
-        </div>
-
-        <div className="share-modal-actions">
-          {canShareFiles && (
-            <button
-              type="button"
-              className="share-action-btn share-action-primary"
-              onClick={handleNativeShare}
-              disabled={!blob}
-            >
-              <Share2 size={16} />
-              <span>Share to WhatsApp</span>
-            </button>
-          )}
-          {canCopyImage && (
-            <button
-              type="button"
-              className={`share-action-btn ${!canShareFiles ? "share-action-primary" : ""}`}
-              onClick={handleCopyImage}
-              disabled={!blob}
-            >
-              {copied ? <Check size={16} /> : <Copy size={16} />}
-              <span>{copied ? "Copied!" : "Copy Image"}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            className={`share-action-btn ${!canShareFiles && !canCopyImage ? "share-action-primary" : ""}`}
-            onClick={handleDownload}
-            disabled={!previewUrl}
-          >
-            <Download size={16} />
-            <span>Download PNG</span>
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body
+        </div>,
+        document.body
+      )}
+    </>
   );
 }

@@ -22,7 +22,7 @@ export default function TodayPage({ onMenuClick }) {
   const { now: today } = useSiteClock();
 
   const [dayOffset, setDayOffset] = useState(0);
-  const [shareOpen, setShareOpen] = useState(false);
+  const [shareState, setShareState] = useState({ open: false, mode: "day", mealKey: null });
   const { overrides } = useMenuOverrides();
 
   // Reset scroll to top on mount
@@ -72,6 +72,14 @@ export default function TodayPage({ onMenuClick }) {
     otherMeals.sort((a, b) => (statusPriority[a.status] ?? 2) - (statusPriority[b.status] ?? 2));
   }
 
+  const defaultMealKey = servingMeal?.mealKey || otherMeals[0]?.mealKey || allMeals[0]?.mealKey || null;
+  const openShareSheet = (mode = "day", mealKey = defaultMealKey) => {
+    setShareState({ open: true, mode, mealKey });
+  };
+  const closeShareSheet = () => {
+    setShareState((prev) => ({ ...prev, open: false }));
+  };
+
   return (
     <div className="today-page page-enter">
       <Header onMenuClick={onMenuClick} formattedDate={formattedDate} />
@@ -96,6 +104,7 @@ export default function TodayPage({ onMenuClick }) {
                   date={selectedDate}
                   isConfirmed={dayMenu?.isConfirmed ?? true}
                   index={0}
+                  onShare={(key) => openShareSheet("meal", key)}
                 />
               </div>
             </div>
@@ -138,7 +147,7 @@ export default function TodayPage({ onMenuClick }) {
               <button
                 type="button"
                 className="share-menu-btn"
-                onClick={() => setShareOpen(true)}
+                onClick={() => openShareSheet("day", defaultMealKey)}
                 id="today-share-menu-btn"
               >
                 <Share2 size={14} aria-hidden="true" />
@@ -174,6 +183,7 @@ export default function TodayPage({ onMenuClick }) {
                         date={selectedDate}
                         isConfirmed={dayMenu?.isConfirmed ?? true}
                         index={i}
+                        onShare={(key) => openShareSheet("meal", key)}
                       />
                     ))}
                   </div>
@@ -189,12 +199,13 @@ export default function TodayPage({ onMenuClick }) {
       </div>
 
       <ShareMenuModal
-        isOpen={shareOpen}
-        onClose={() => setShareOpen(false)}
+        isOpen={shareState.open}
+        onClose={closeShareSheet}
         date={selectedDate}
         dayName={selectedDayName}
         dayMenu={dayMenu}
-        isToday={isToday}
+        initialMode={shareState.mode}
+        initialMealKey={shareState.mealKey}
       />
     </div>
   );
