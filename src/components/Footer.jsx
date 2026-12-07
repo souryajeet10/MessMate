@@ -14,9 +14,9 @@ export default function Footer() {
     try {
       let file;
       try {
-        const response = await fetch("/share-card.png");
+        const response = await fetch("/share-card.jpg");
         if (response.ok) {
-          file = new File([await response.blob()], "messmate.png", { type: "image/png" });
+          file = new File([await response.blob()], "messmate.jpg", { type: "image/jpeg" });
         }
       } catch {
         // Continue with text sharing if the image cannot be loaded.
@@ -59,7 +59,7 @@ export default function Footer() {
       </p>
       <div className="app-footer-actions">
         <button type="button" className="app-footer-pill" onClick={handleShare} disabled={isSharing}>
-          Share
+          Share with friends
         </button>
         <a
           className="app-footer-pill"
