@@ -2959,9 +2959,7 @@ body:has(.brand-intro) .bottom-nav {
 }
 .app-layout-home .bottom-nav,
 .app-layout:has(.weekly-page) .bottom-nav {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: #fff9f1;
 }
 .app-layout-home .header .brand-lockup { color: var(--text-primary); font-size: clamp(22px, 5.6vw, 30px); letter-spacing: -1px; }
 .today-page {
@@ -3045,7 +3043,7 @@ body:has(.brand-intro) .bottom-nav {
 [data-theme="dark"] .app-layout-home .header { background: transparent; }
 [data-theme="dark"] .app-layout-home .bottom-nav,
 [data-theme="dark"] .app-layout:has(.weekly-page) .bottom-nav {
-  background: rgba(20, 21, 30, 0.85);
+  background: #14151e;
 }
 [data-theme="dark"] .app-layout-home .header-menu-btn { background: #3b2c1f; }
 [data-theme="dark"] .app-layout-home .meal-card,
