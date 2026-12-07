@@ -76,10 +76,12 @@ export function useShareImage({ cardRef, date, mode, mealTitle }) {
     setError("");
     try {
       await waitForNodeAssets(node);
+      const captureWidth = node.offsetWidth || 1080;
+      const captureHeight = node.offsetHeight || 1350;
       const blob = await toBlob(node, {
         pixelRatio: 2,
-        width: 1080,
-        height: 1350,
+        width: captureWidth,
+        height: captureHeight,
         cacheBust: false,
       });
 
