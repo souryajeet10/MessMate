@@ -57,10 +57,12 @@
     padding: 0 0 4px;
   }
   .today-page .today-label-text { font-size: 18px; font-weight: 700; color: var(--text-primary); }
-  .today-page .today-label-nav { display: flex; align-items: center; gap: 8px; padding: 5px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
-  .today-page .today-label-nav button { min-width: 40px; min-height: 40px; border-radius: 11px; background: var(--bg-primary); color: var(--text-primary); box-shadow: none; }
-  .today-page .today-label-nav button:hover { background: #fff0e2; color: #a63d12; transform: none; }
-  .today-page .today-label-nav button:focus-visible { outline: 2px solid #c54b16; outline-offset: 2px; }
+  .today-page .today-label-nav { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 999px; background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .today-page .today-label-nav .today-nav-icon-btn { min-width: 36px; min-height: 36px; border-radius: 50%; background: transparent; color: var(--text-primary); box-shadow: none; }
+  .today-page .today-label-nav .today-nav-icon-btn:hover { background: rgba(16, 16, 34, 0.06); color: var(--accent); transform: none; }
+  .today-page .today-label-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [data-theme="dark"] .today-page .today-label-nav { background: rgba(42, 44, 58, 0.62); }
+  [data-theme="dark"] .today-page .today-label-nav .today-nav-icon-btn:hover { background: rgba(255, 255, 255, 0.1); color: var(--accent); }
   .today-page .today-main-layout .meal-card {
     min-width: 0;
     margin: 0;
