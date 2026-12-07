@@ -22,7 +22,7 @@ export default function TodayPage({ onMenuClick }) {
   const { now: today } = useSiteClock();
 
   const [dayOffset, setDayOffset] = useState(0);
-  const [shareState, setShareState] = useState({ open: false, mode: "day", mealKey: null });
+  const [shareState, setShareState] = useState({ open: false, mode: "meal", mealKey: null });
   const { overrides } = useMenuOverrides();
 
   // Reset scroll to top on mount
@@ -73,7 +73,7 @@ export default function TodayPage({ onMenuClick }) {
   }
 
   const defaultMealKey = servingMeal?.mealKey || otherMeals[0]?.mealKey || allMeals[0]?.mealKey || null;
-  const openShareSheet = (mode = "day", mealKey = defaultMealKey) => {
+  const openShareSheet = (mode = "meal", mealKey = defaultMealKey) => {
     setShareState({ open: true, mode, mealKey });
   };
   const closeShareSheet = () => {
@@ -147,7 +147,7 @@ export default function TodayPage({ onMenuClick }) {
               <button
                 type="button"
                 className="share-menu-btn"
-                onClick={() => openShareSheet("day", defaultMealKey)}
+                onClick={() => openShareSheet("meal", defaultMealKey)}
                 id="today-share-menu-btn"
               >
                 <Share2 size={14} aria-hidden="true" />

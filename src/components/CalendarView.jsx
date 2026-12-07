@@ -20,7 +20,7 @@ const DAY_NAMES_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export default function CalendarView() {
   const { now: today } = useSiteClock();
   const [selectedDate, setSelectedDate] = useState(today);
-  const [shareState, setShareState] = useState({ open: false, mode: "day", mealKey: null });
+  const [shareState, setShareState] = useState({ open: false, mode: "meal", mealKey: null });
   const { overrides } = useMenuOverrides();
 
   // Generate 14-day window around selected date or month
@@ -110,7 +110,7 @@ export default function CalendarView() {
           <button
             type="button"
             className="share-menu-btn"
-            onClick={() => setShareState({ open: true, mode: "day", mealKey: null })}
+            onClick={() => setShareState({ open: true, mode: "meal", mealKey: null })}
             id="calendar-share-menu-btn"
           >
             <Share2 size={15} aria-hidden="true" />

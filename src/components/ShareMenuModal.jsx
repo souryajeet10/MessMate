@@ -11,7 +11,7 @@ export default function ShareMenuModal({
   date,
   dayName,
   dayMenu,
-  initialMode = "day",
+  initialMode = "meal",
   initialMealKey = null,
 }) {
   const availableMeals = dayMenu
@@ -22,13 +22,13 @@ export default function ShareMenuModal({
     availableMeals[0] ||
     null;
 
-  const [mode, setMode] = useState(initialMode);
+  const [mode, setMode] = useState(initialMode === "day" || !defaultMealKey ? "day" : "meal");
   const [selectedMealKey, setSelectedMealKey] = useState(defaultMealKey);
   const cardRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    setMode(initialMode === "meal" && defaultMealKey ? "meal" : "day");
+    setMode(initialMode === "day" || !defaultMealKey ? "day" : "meal");
     setSelectedMealKey(defaultMealKey);
   }, [isOpen, initialMode, defaultMealKey]);
 
@@ -135,16 +135,6 @@ export default function ShareMenuModal({
               <button
                 type="button"
                 role="radio"
-                aria-checked={mode === "day"}
-                className={`share-option-btn ${mode === "day" ? "active" : ""}`}
-                onClick={() => setMode("day")}
-                id="share-option-full-day"
-              >
-                Share full day
-              </button>
-              <button
-                type="button"
-                role="radio"
                 aria-checked={mode === "meal"}
                 className={`share-option-btn ${mode === "meal" ? "active" : ""}`}
                 onClick={() => setMode("meal")}
@@ -152,6 +142,16 @@ export default function ShareMenuModal({
                 id="share-option-this-meal"
               >
                 Share this meal{activeMealTitle ? ` (${activeMealTitle})` : ""}
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={mode === "day"}
+                className={`share-option-btn ${mode === "day" ? "active" : ""}`}
+                onClick={() => setMode("day")}
+                id="share-option-full-day"
+              >
+                Share full meal
               </button>
             </div>
 
