@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Share2 } from "lucide-react";
 import { getDayMenu, getMealStatus } from "../utils/menuUtils";
 import { DAY_ORDER, MEAL_ORDER } from "../data/menuData";
 import { useMenuOverrides } from "../hooks/useMenuOverrides";
 import MealCard from "./MealCard";
 import NoMenuBanner from "./NoMenuBanner";
+import ShareMenuModal from "./ShareMenuModal";
 
 import { useSiteClock } from "../hooks/useSiteClock";
 
@@ -19,6 +20,7 @@ const DAY_NAMES_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export default function CalendarView() {
   const { now: today } = useSiteClock();
   const [selectedDate, setSelectedDate] = useState(today);
+  const [shareOpen, setShareOpen] = useState(false);
   const { overrides } = useMenuOverrides();
 
   // Generate 14-day window around selected date or month
@@ -103,6 +105,20 @@ export default function CalendarView() {
         </button>
       </div>
 
+      {dayMenu && (
+        <div className="calendar-share-bar">
+          <button
+            type="button"
+            className="share-menu-btn"
+            onClick={() => setShareOpen(true)}
+            id="calendar-share-menu-btn"
+          >
+            <Share2 size={14} aria-hidden="true" />
+            <span>Share menu</span>
+          </button>
+        </div>
+      )}
+
       {/* 2x2 Grid Meal Cards */}
       <div className="messit-meals-grid-container">
         <AnimatePresence mode="wait">
@@ -140,6 +156,15 @@ export default function CalendarView() {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      <ShareMenuModal
+        isOpen={shareOpen}
+        onClose={() => setShareOpen(false)}
+        date={selectedDate}
+        dayName={selectedDayName}
+        dayMenu={dayMenu}
+        isToday={isToday}
+      />
     </div>
   );
 }

@@ -1,8 +1,11 @@
 .today-menu-info {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0 16px 16px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 0 16px 14px;
   max-width: 900px;
   margin: 0 auto;
   width: 100%;
@@ -21,7 +24,9 @@
     order: -1;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 6px 24px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
     max-width: none;
     padding: 0;
     margin-top: -12px;
@@ -37,7 +42,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     align-items: start;
-    padding: 24px 32px 40px;
+    padding: 24px 32px 24px;
   }
   /* Flatten the mobile sections into one grid without duplicating meal cards. */
   .today-page :is(.today-primary-col, .today-secondary-col, .serving-hero-container,
@@ -66,10 +71,18 @@
     margin: 0;
     padding: 22px 24px;
     border-radius: 20px;
-    background: var(--surface);
-    box-shadow: 0 4px 16px rgba(70, 45, 15, .045);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.26) 100%);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border-top: 1px solid rgba(255, 255, 255, 0.85);
+    border-right: 1px solid rgba(255, 255, 255, 0.65);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow:
+      0 8px 32px rgba(45, 55, 90, 0.07),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.35);
   }
-  .today-page .today-main-layout .meal-card.serving { border-color: rgba(16, 185, 129, .25); border-left: 4px solid var(--status-serving); background: linear-gradient(120deg, var(--surface), var(--bg-primary)); }
+  .today-page .today-main-layout .meal-card.serving { border-color: rgba(16, 185, 129, .25); border-left: 4px solid var(--status-serving); background: linear-gradient(120deg, rgba(255, 255, 255, 0.55), rgba(224, 248, 238, 0.38)); }
   .today-page .today-main-layout .meal-card.ended { opacity: 1; }
   .today-page .today-main-layout .meal-card-name { font-size: 20px; letter-spacing: -.3px; }
   .today-page .meal-card-header { align-items: flex-start; gap: 16px; }
@@ -81,6 +94,18 @@
   .today-page .meal-items-wrapper { gap: 7px; }
   .today-page .meal-vote { margin-top: 18px; padding-top: 14px; }
   .today-page .no-menu-banner { grid-column: 1 / -1; }
+  [data-theme="dark"] .today-page .today-main-layout .meal-card {
+    background: linear-gradient(135deg, rgba(42, 44, 58, 0.54) 0%, rgba(28, 30, 42, 0.38) 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-right: 1px solid rgba(255, 255, 255, 0.09);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  [data-theme="dark"] .today-page .today-main-layout .meal-card.serving {
+    background: linear-gradient(120deg, rgba(42, 44, 58, 0.58), rgba(16, 185, 129, 0.16));
+  }
   [data-theme="dark"] .today-page .today-label-nav button:hover { background: #38271e; color: #ffb077; }
   [data-theme="dark"] .today-page .today-label-nav button:focus-visible { outline-color: #ffb077; }
 }
