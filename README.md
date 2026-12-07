@@ -25,6 +25,7 @@ It helps students quickly find **what is actually being served**, while clearly 
 ### 👨‍🍳 For Mess Administration
 
 * **Excel Menu Upload** — Upload an Excel sheet to update the menu.
+* **Sample Excel Workbook** — [Download the Week 1 and Week 3 menu](outputs/messmate-menu-import-sample/Mess_Menu_Week1_Week3.xlsx).
 * **Quick Menu Updates** — Update the current day's menu in seconds.
 * **Real-Time Sync** — Changes are reflected instantly for students.
 * **Menu Status** — Mark meals as Planned or Confirmed.
