@@ -4,8 +4,8 @@
   "description": "Real-time hostel mess menu and schedule for United Homes students.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F0A661",
-  "theme_color": "#38BDF8",
+  "background_color": "#FDF1E7",
+  "theme_color": "#FDF1E7",
   "icons": [
     {
       "src": "/messmate-icon-192.png",
