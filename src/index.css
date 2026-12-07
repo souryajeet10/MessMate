@@ -2831,6 +2831,7 @@ body:has(.brand-intro) .bottom-nav {
   border-bottom: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow:
     0 8px 32px rgba(45, 55, 90, 0.07),
+    0 0 0 1px rgba(16, 16, 34, 0.06),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
     inset 0 -1px 0 rgba(255, 255, 255, 0.35);
 }
@@ -2847,9 +2848,15 @@ body:has(.brand-intro) .bottom-nav {
 }
 .app-layout-home .meal-item-chip,
 .app-layout:has(.weekly-page) .meal-item-chip {
-  background: rgba(255, 255, 255, 0.45);
-  border-color: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 2px 8px rgba(31, 38, 135, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.52);
+  border-color: rgba(16, 16, 34, 0.14);
+  box-shadow: 0 2px 8px rgba(31, 38, 135, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.app-layout-home .meal-item-chip:hover,
+.app-layout:has(.weekly-page) .meal-item-chip:hover {
+  border-color: rgba(16, 16, 34, 0.78);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(16, 16, 34, 0.1);
 }
 .app-layout-home .today-label-nav button { background: linear-gradient(110deg, #ff7a20, #fc4d12); color: #fffaf0; box-shadow: 0 3px 10px #ee911f26; }
 .app-layout-home .today-label-nav button:hover { background: #de571c; }
@@ -2901,7 +2908,12 @@ body:has(.brand-intro) .bottom-nav {
 [data-theme="dark"] .app-layout-home .meal-item-chip,
 [data-theme="dark"] .app-layout:has(.weekly-page) .meal-item-chip {
   background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 246, 233, 0.18);
+}
+[data-theme="dark"] .app-layout-home .meal-item-chip:hover,
+[data-theme="dark"] .app-layout:has(.weekly-page) .meal-item-chip:hover {
+  border-color: rgba(255, 246, 233, 0.7);
+  background: rgba(255, 255, 255, 0.12);
 }
 @media (max-width: 380px) {
   .app-layout-home .brand-logo { width: 36px; height: 36px; }
@@ -3000,7 +3012,7 @@ body:has(.brand-intro) .bottom-nav {
 }
 
 .meal-item-chip:hover {
-  border-color: var(--accent);
+  border-color: rgba(16, 16, 34, 0.78);
   transform: translateY(-1px);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
 }
@@ -3445,7 +3457,7 @@ body:has(.brand-intro) .bottom-nav {
   }
 
   .meal-item-chip:hover {
-    border-color: var(--accent);
+    border-color: rgba(16, 16, 34, 0.78);
     transform: translateY(-1px);
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
   }
