@@ -11,6 +11,7 @@ import rawOct1And3Menu from "./october_menu_1_3.json" with { type: "json" };
 import rawNov1And3Menu from "./november_menu_1_3.json" with { type: "json" };
 import rawNov2And4Menu from "./november_menu_2_4.json" with { type: "json" };
 import rawDec1And3Menu from "./december_menu_1_3.json" with { type: "json" };
+import rawDec2And4Menu from "./december_menu_2_4.json" with { type: "json" };
 
 const DAY_ORDER_LIST = [
   "Monday",
@@ -435,6 +436,7 @@ export const novWeeklyMenu2And4 = Object.fromEntries(DAY_ORDER_LIST.map((day) =>
 }));
 
 export const decWeeklyMenu1And3 = buildDecemberMenu(rawDec1And3Menu);
+export const decWeeklyMenu2And4 = buildDecemberMenu(rawDec2And4Menu);
 
 export function isDiwaliHoliday(date = new Date()) {
   return date.getFullYear() === 2026 && date.getMonth() === 10 &&
@@ -494,9 +496,9 @@ export function getMenuForDate(date = new Date()) {
     return rotationKey === "week_1_and_3" ? novWeeklyMenu1And3 : novWeeklyMenu2And4;
   }
 
-  // December repeats November's published odd/even week menus.
+  // December has its own published menu for both rotations.
   if (month === 11) {
-    return rotationKey === "week_1_and_3" ? decWeeklyMenu1And3 : novWeeklyMenu2And4;
+    return rotationKey === "week_1_and_3" ? decWeeklyMenu1And3 : decWeeklyMenu2And4;
   }
 
   // October: both week rotations are now published
@@ -516,7 +518,7 @@ export function getMenuForDate(date = new Date()) {
 export function getMenuSourceLabel(date = new Date()) {
   const menu = getMenuForDate(date);
   if (date.getFullYear() === 2026 && date.getMonth() === 11 && menu) {
-    return menu === decWeeklyMenu1And3 ? "December · Weeks 1 & 3" : "December · Weeks 2 & 4 (November repeat)";
+    return menu === decWeeklyMenu1And3 ? "December · Weeks 1 & 3" : "December · Weeks 2 & 4";
   }
   const sources = [
     [weeklyMenu1And3, "August · Weeks 1 & 3"],

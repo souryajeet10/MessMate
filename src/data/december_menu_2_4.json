@@ -1,0 +1,42 @@
+{
+  "title": "Mess Menu",
+  "weeks": "Week 2 & Week 4",
+  "note": "Khichdi in small portions daily. Dessert on any 3 days.",
+  "menu": {
+    "monday": {
+      "breakfast": { "mains": ["Misal Pav"], "sides": ["2 types of chutney"], "fruits": [], "extras": ["Bread / Butter / Jam", "Cereals (2 types)", "Sprouts (2 types)"], "beverages": ["Detox Water - Lemon + Mint", "Milk - Hot & Cold", "Tea / Coffee"] },
+      "lunch": { "salad": ["Sliced onion with lemon"], "dry_veg": ["Palak Tamatar Dry"], "curry": ["Lobhiya Masala"], "dal": [], "rice": ["Steamed Rice"], "breads": ["Roti"], "beverage": ["Buttermilk"], "hi_tea": { "snacks": ["Chocolate Pancake"], "beverages": ["Tea", "Coffee"] } },
+      "dinner": { "soup": [], "salad_sauces_dips": ["Corn Salad"], "starters": [], "maincourse": ["Chilli Paneer"], "rice_noodles": ["Burnt Garlic Fried Rice"], "breads": ["Sabzi + Roti (optional)"], "beverage": [], "dessert": ["Fruit Custard"] }
+    },
+    "tuesday": {
+      "breakfast": { "mains": ["Vegetable Poha"], "sides": ["Ratlami Sev & Onion"], "fruits": ["Fruits"], "extras": ["Maska Bun", "Cereals (2 types)", "Sprouts (2 types)"], "beverages": ["Detox Water - Cucumber + Mint", "Milk - Hot & Cold", "Tea / Coffee"] },
+      "lunch": { "salad": ["Lachha Onion Masala"], "dry_veg": [], "curry": ["Chole", "Bhature"], "dal": ["Soya Biryani"], "rice": ["Veg Raita"], "breads": ["Roti (optional)"], "beverage": ["Jaljeera"], "hi_tea": { "snacks": ["Nylon Khaman"], "beverages": ["Tea", "Coffee"] } },
+      "dinner": { "soup": ["Lemon Coriander Soup"], "salad_sauces_dips": ["2 types of chutney"], "starters": [], "maincourse": ["Potato Fry", "Vada Sambhar"], "rice_noodles": ["Tomato Rice"], "breads": ["Roti (optional)"], "beverage": [], "dessert": [] }
+    },
+    "wednesday": {
+      "breakfast": { "mains": ["Veg Handvo"], "sides": ["Red / Green Chutney"], "fruits": [], "extras": ["Bread / Butter / Jam", "Cereals (2 types)", "Sprouts (2 types)"], "beverages": ["Detox Water - Ginger + Lemon", "Milk - Hot & Cold", "Tea / Coffee"] },
+      "lunch": { "salad": ["Cucumber Beetroot Salad"], "dry_veg": ["Gajar Matar"], "curry": ["Paneer Do Pyaza"], "dal": ["Yellow Dal Tadka"], "rice": ["Jeera Rice"], "breads": ["Roti"], "beverage": ["Rasna"], "hi_tea": { "snacks": ["Jhalmuri"], "beverages": ["Tea", "Coffee"] } },
+      "dinner": { "soup": [], "salad_sauces_dips": ["Mukka Pyaaz", "Fried Chillies"], "starters": [], "maincourse": ["Lasaniya Bataka", "Gujarati Dal (Non Sweet)"], "rice_noodles": ["Jeera Rice"], "breads": ["Roti"], "beverage": ["Chhaach"], "dessert": [] }
+    },
+    "thursday": {
+      "breakfast": { "mains": ["Gobhi Mooli Parantha"], "sides": ["Curd", "Pickle"], "fruits": ["Fruits"], "extras": ["Bread / Butter / Jam", "Cereals (2 types)", "Sprouts (2 types)"], "beverages": ["Detox Water - Cucumber + Lemon", "Milk - Hot & Cold", "Tea / Coffee"] },
+      "lunch": { "salad": ["Fryums"], "dry_veg": ["Kurkuri Bhindi"], "curry": ["Gatta Curry"], "dal": [], "rice": ["Corn Jeera Rice"], "breads": ["Roti (optional)"], "beverage": ["Chhaach"], "hi_tea": { "snacks": ["Masala Panipuri"], "beverages": ["Tea", "Coffee"] } },
+      "dinner": { "soup": [], "salad_sauces_dips": ["Chopped Onion", "Fried Chilli", "Lemon", "Cucumber Raita"], "starters": [], "maincourse": ["Pav Bhaji"], "rice_noodles": ["Masala Pulao"], "breads": ["Roti (optional)"], "beverage": [], "dessert": ["Jalebi"] }
+    },
+    "friday": {
+      "breakfast": { "mains": ["Kanchipuram Idli"], "sides": ["Sambar / Coconut Chutney"], "fruits": [], "extras": ["Maska Bun", "Cereals (2 types)", "Boiled Sprouts (2 types)"], "beverages": ["Detox Water - Lemon + Mint + Saunf", "Milk - Hot & Cold", "Tea / Coffee"] },
+      "lunch": { "salad": ["Peanut Salad"], "dry_veg": ["Aloo Methi"], "curry": ["Amritsari Paneer"], "dal": ["Green Moong Dal Tadka"], "rice": ["Steamed Rice"], "breads": ["Roti"], "beverage": ["Shikanji"], "hi_tea": { "snacks": ["Dhokla"], "beverages": ["Tea", "Coffee"] } },
+      "dinner": { "soup": ["Tomato Soup"], "salad_sauces_dips": [], "starters": [], "maincourse": ["Teekhi Urad Dal", "Kathiyawadi Mix Veg"], "rice_noodles": ["Steamed Rice"], "breads": ["Roti"], "beverage": [], "dessert": [] }
+    },
+    "saturday": {
+      "breakfast": { "mains": ["Bread Moonglet"], "sides": ["2 types of chutney"], "fruits": ["Fruits"], "extras": ["Bread / Butter / Jam", "Cereals (2 types)", "Sprouts (2 types)"], "beverages": ["Detox Water - Tulsi + Ginger", "Milk - Hot & Cold", "Tea / Coffee"] },
+      "lunch": { "salad": ["Lachha Onion Masala"], "dry_veg": ["Gobhi Masala"], "curry": ["Black Chana Curry"], "dal": [], "rice": ["Steamed Rice"], "breads": ["Roti (optional)"], "beverage": ["Buttermilk"], "hi_tea": { "snacks": ["Dal Kachori"], "beverages": ["Tea", "Coffee"] } },
+      "dinner": { "soup": [], "salad_sauces_dips": ["Creamy Salad"], "starters": ["Mix Sauce Pasta"], "maincourse": ["Thai Green Curry"], "rice_noodles": ["Steamed Rice"], "breads": ["Roti (optional)"], "beverage": [], "dessert": ["Ladoo"] }
+    },
+    "sunday": {
+      "breakfast": { "mains": ["Aloo Ki Subzi", "Ajwain Poori"], "sides": ["Kali Mari Khaman"], "fruits": ["Dahi Bhalla"], "extras": ["Bread / Butter / Jam", "Cereals (2 types)", "Boiled Sprouts (2 types)"], "beverages": ["Detox Water - Cucumber + Lemon + Sabja Seeds", "Milk - Hot & Cold", "Tea / Coffee"] },
+      "lunch": { "main": ["Sabut Masoor Dal", "Chawal"], "hi_tea": { "snacks": ["Veg Puff"], "beverages": ["Tea", "Coffee"] } },
+      "dinner": { "soup": ["Mexican Tortilla Soup"], "salad_sauces_dips": [], "starters": [], "maincourse": ["Awadhi Kofta", "Dal Bukhara"], "rice_noodles": ["Steamed Rice"], "breads": ["Roti"], "beverage": [], "dessert": [] }
+    }
+  }
+}

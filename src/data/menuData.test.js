@@ -13,6 +13,7 @@ import {
   novWeeklyMenu1And3,
   novWeeklyMenu2And4,
   decWeeklyMenu1And3,
+  decWeeklyMenu2And4,
   slugify,
 } from "./menuData.js";
 
@@ -84,11 +85,11 @@ test("months without menu files return no menu", () => {
   assert.equal(getMenuForDate(new Date(2026, 6, 1)), null);
 });
 
-test("December week 1 & 3 uses the supplied menu and week 2 & 4 repeats November", () => {
+test("December week 1 & 3 and week 2 & 4 use their supplied menus", () => {
   assert.equal(getMenuForDate(new Date(2026, 11, 1)), decWeeklyMenu1And3);
   assert.equal(getMenuForDate(new Date(2026, 11, 14)), decWeeklyMenu1And3);
-  assert.equal(getMenuForDate(new Date(2026, 11, 7)), novWeeklyMenu2And4);
-  assert.equal(getMenuForDate(new Date(2026, 11, 21)), novWeeklyMenu2And4);
+  assert.equal(getMenuForDate(new Date(2026, 11, 7)), decWeeklyMenu2And4);
+  assert.equal(getMenuForDate(new Date(2026, 11, 21)), decWeeklyMenu2And4);
   assert.ok(decWeeklyMenu1And3.Monday.breakfast.food.includes("masala-poha"));
   assert.ok(decWeeklyMenu1And3.Monday.lunch.food.includes("kadai-paneer"));
   assert.ok(decWeeklyMenu1And3.Monday.hitea.food.includes("khaman"));
