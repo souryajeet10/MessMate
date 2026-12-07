@@ -33,7 +33,7 @@
     padding: 0 14px;
     font-size: 0.78rem;
   }
-  .today-page .header { padding: 26px 32px !important; max-height: none; }
+  .today-page .header { padding: calc(26px + env(safe-area-inset-top, 0px)) 32px 26px !important; max-height: none; }
   .today-page .header-hero-left { align-items: flex-start; }
   .today-page .header-hero-left .header-greeting { text-align: left; font-size: 12px; letter-spacing: 1.5px; }
   .today-page .header-hero-left .header-meal-label { font-size: clamp(28px, 2.6vw, 36px); margin-top: 6px; }
