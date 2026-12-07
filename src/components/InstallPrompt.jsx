@@ -22,6 +22,19 @@ export default function InstallPrompt() {
   const [isIOS] = useState(detectIOS);
   const [canInstall, setCanInstall] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
+
+  useEffect(() => {
+    setIsFooterVisible(false);
+    const footer = document.querySelector(".app-footer");
+    if (!footer || !("IntersectionObserver" in window)) return undefined;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsFooterVisible(entry.isIntersecting);
+    });
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (event) => {
@@ -176,8 +189,8 @@ export default function InstallPrompt() {
       </AnimatePresence>
 
       {/* ── 2. Persistent floating install pill ───────────────────────── */}
-      {/* Stays visible until the app is confirmed installed/standalone.    */}
-      {!showModal && (
+      {/* Sits above the tab bar and yields space to the footer controls.  */}
+      {!showModal && !isFooterVisible && (
         <motion.button
           className="persistent-install-pill"
           onClick={handlePillClick}

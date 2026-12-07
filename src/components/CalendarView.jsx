@@ -1,13 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Share2 } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getDayMenu, getMealStatus } from "../utils/menuUtils";
 import { DAY_ORDER, MEAL_ORDER } from "../data/menuData";
 import { useMenuOverrides } from "../hooks/useMenuOverrides";
 import MealCard from "./MealCard";
 import NoMenuBanner from "./NoMenuBanner";
-import ShareMenuModal from "./ShareMenuModal";
-
 import { useSiteClock } from "../hooks/useSiteClock";
 
 const MONTH_NAMES = [
@@ -20,28 +18,50 @@ const DAY_NAMES_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export default function CalendarView() {
   const { now: today } = useSiteClock();
   const [selectedDate, setSelectedDate] = useState(today);
-  const [shareState, setShareState] = useState({ open: false, mode: "meal", mealKey: null });
   const { overrides } = useMenuOverrides();
+  const dateStripRef = useRef(null);
+  const selectedDateRef = useRef(null);
 
-  // Generate 14-day window around selected date or month
-  const [startDateOffset, setStartDateOffset] = useState(-3); // Start 3 days before today
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const datesList = Array.from(
+    { length: daysInMonth },
+    (_, index) => new Date(monthStart.getFullYear(), monthStart.getMonth(), index + 1),
+  );
+  const todayYear = today.getFullYear();
+  const todayMonth = today.getMonth();
+  const todayDay = today.getDate();
+  const todayKey = `${todayYear}-${todayMonth}-${todayDay}`;
+  const todayStart = new Date(todayYear, todayMonth, todayDay);
+  const selectedDateKey = `${selectedDate.getFullYear()}-${selectedDate.getMonth()}-${selectedDate.getDate()}`;
 
-  const datesList = [];
-  const baseDate = new Date(today);
-  baseDate.setDate(today.getDate() + startDateOffset);
+  useEffect(() => {
+    setSelectedDate((current) => (
+      current.getFullYear() === todayYear && current.getMonth() === todayMonth
+        ? current
+        : new Date(todayYear, todayMonth, todayDay)
+    ));
+  }, [todayYear, todayMonth, todayDay]);
 
-  for (let i = 0; i < 14; i++) {
-    const d = new Date(baseDate);
-    d.setDate(baseDate.getDate() + i);
-    datesList.push(d);
-  }
+  useEffect(() => {
+    const strip = dateStripRef.current;
+    const selected = selectedDateRef.current;
+    if (!strip || !selected) return;
 
-  const handlePrevDays = () => {
-    setStartDateOffset((prev) => prev - 7);
-  };
+    const stripBounds = strip.getBoundingClientRect();
+    const selectedBounds = selected.getBoundingClientRect();
+    const selectedOffset = selectedBounds.left - stripBounds.left;
+    strip.scrollTo({
+      left: strip.scrollLeft + selectedOffset - (strip.clientWidth - selectedBounds.width) / 2,
+      behavior: "smooth",
+    });
+  }, [selectedDateKey, todayKey]);
 
-  const handleNextDays = () => {
-    setStartDateOffset((prev) => prev + 7);
+  const scrollDateStrip = (direction) => {
+    dateStripRef.current?.scrollBy({
+      left: direction * dateStripRef.current.clientWidth * 0.8,
+      behavior: "smooth",
+    });
   };
 
   // Selected date day name
@@ -61,63 +81,67 @@ export default function CalendarView() {
       {/* Month Year Header matching Messit Web */}
       <div className="messit-calendar-header">
         <h2 className="messit-month-title">{formattedMonthYear}</h2>
+        {!isToday && (
+          <button
+            type="button"
+            className="messit-today-button"
+            onClick={() => setSelectedDate(today)}
+          >
+            Today
+          </button>
+        )}
       </div>
 
       {/* Date Pill Carousel Strip */}
       <div className="messit-date-carousel">
         <button
+          type="button"
           className="messit-nav-arrow"
-          onClick={handlePrevDays}
+          onClick={() => scrollDateStrip(-1)}
           aria-label="Previous days"
         >
           <ChevronLeft size={20} />
         </button>
 
-        <div className="messit-date-pills">
+        <div className="messit-date-pills" ref={dateStripRef}>
           {datesList.map((dateObj) => {
             const isSelected =
               dateObj.getDate() === selectedDate.getDate() &&
               dateObj.getMonth() === selectedDate.getMonth() &&
               dateObj.getFullYear() === selectedDate.getFullYear();
             const dayName = DAY_NAMES_SHORT[dateObj.getDay()];
+            const isDateToday = dateObj.getDate() === today.getDate();
+            const isPast = dateObj < todayStart;
 
             return (
               <button
+                type="button"
                 key={dateObj.toISOString()}
-                className={`messit-date-pill ${isSelected ? "selected" : ""}`}
+                ref={isSelected ? selectedDateRef : null}
+                className={`messit-date-pill ${isSelected ? "selected" : ""} ${isPast ? "is-past" : ""}`}
                 onClick={() => setSelectedDate(dateObj)}
                 aria-pressed={isSelected}
-                aria-label={dateObj.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                aria-label={`${dateObj.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}${isDateToday ? ", today" : ""}`}
               >
                 <span className="messit-pill-day">{dayName}</span>
                 <span className="messit-pill-num">{dateObj.getDate()}</span>
+                <span className="messit-pill-markers" aria-hidden="true">
+                  {isDateToday && <span className="messit-pill-today-dot" />}
+                </span>
               </button>
             );
           })}
         </div>
 
         <button
+          type="button"
           className="messit-nav-arrow"
-          onClick={handleNextDays}
+          onClick={() => scrollDateStrip(1)}
           aria-label="Next days"
         >
           <ChevronRight size={20} />
         </button>
       </div>
-
-      {dayMenu && (
-        <div className="calendar-share-bar">
-          <button
-            type="button"
-            className="share-menu-btn"
-            onClick={() => setShareState({ open: true, mode: "meal", mealKey: null })}
-            id="calendar-share-menu-btn"
-          >
-            <Share2 size={15} aria-hidden="true" />
-            <span>Share menu</span>
-          </button>
-        </div>
-      )}
 
       {/* 2x2 Grid Meal Cards */}
       <div className="messit-meals-grid-container">
@@ -148,6 +172,7 @@ export default function CalendarView() {
                     status={status}
                     date={selectedDate}
                     isConfirmed={dayMenu?.isConfirmed ?? false}
+                    showStatus={isToday}
                     index={i}
                   />
                 );
@@ -157,16 +182,6 @@ export default function CalendarView() {
         </AnimatePresence>
       </div>
 
-      <ShareMenuModal
-        isOpen={shareState.open}
-        onClose={() => setShareState((prev) => ({ ...prev, open: false }))}
-        date={selectedDate}
-        dayName={selectedDayName}
-        dayMenu={dayMenu}
-        isToday={isToday}
-        initialMode={shareState.mode}
-        initialMealKey={shareState.mealKey}
-      />
     </div>
   );
 }
