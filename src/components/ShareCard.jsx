@@ -199,8 +199,13 @@ const ShareCard = forwardRef(function ShareCard(
         </div>
 
         <footer className="share-card-footer">
-          <span className="share-card-footer-link">Check live menu → messmate-uh.vercel.app</span>
-          <span className="share-card-footer-credit">Made by Souryajeet</span>
+          <div className="share-card-footer-cta">
+            <span className="share-card-footer-label">Check live menu →</span>
+            <span className="share-card-footer-link">messmate-uh.vercel.app</span>
+          </div>
+          <span className="share-card-footer-credit">
+            Made by <strong>Souryajeet</strong>
+          </span>
         </footer>
       </div>
     </div>
