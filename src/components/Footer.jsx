@@ -8,7 +8,7 @@ export default function Footer() {
     if (isSharing) return;
     setIsSharing(true);
 
-    const message = "Aaj ka mess menu, messmate@UH par dekho 🍽️";
+    const message = "Check today's mess menu on messmate@UH 🍽️";
     const url = window.location.origin;
 
     try {
