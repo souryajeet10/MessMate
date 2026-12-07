@@ -1180,7 +1180,10 @@ body:has(.brand-intro) .bottom-nav {
 
 /* ===== MESSIT WEB CALENDAR & STYLES ===== */
 .messit-calendar-header {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   margin: 24px 0 16px;
 }
 
@@ -1189,6 +1192,24 @@ body:has(.brand-intro) .bottom-nav {
   font-weight: 800;
   color: var(--text-primary);
   letter-spacing: -0.5px;
+}
+
+.messit-today-button {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid rgba(233, 99, 34, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .messit-today-button {
+  border-color: rgba(255, 176, 119, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffb077;
 }
 
 .messit-date-carousel {
@@ -1202,8 +1223,10 @@ body:has(.brand-intro) .bottom-nav {
 }
 
 .messit-nav-arrow {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: var(--radius-full);
   background: #d94b12;
   color: white;
@@ -1223,6 +1246,8 @@ body:has(.brand-intro) .bottom-nav {
 .messit-date-pills {
   display: flex;
   align-items: center;
+  flex: 1;
+  min-width: 0;
   gap: 10px;
   overflow-x: auto;
   padding: 6px 4px;
@@ -1240,13 +1265,30 @@ body:has(.brand-intro) .bottom-nav {
   align-items: center;
   justify-content: center;
   min-width: 48px;
-  padding: 8px 12px;
+  min-height: 52px;
+  padding: 6px 8px;
   border-radius: 28px;
   border: 1.5px solid #f0d8c4;
   background: var(--surface);
   color: var(--text-secondary);
   transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   cursor: pointer;
+}
+
+.messit-date-pill.is-past:not(.selected) { opacity: 0.6; }
+
+.messit-pill-markers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 6px;
+  margin-top: 3px;
+}
+
+.messit-pill-today-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 1px var(--surface);
 }
 
 [data-theme="dark"] .messit-date-pill {
@@ -1293,6 +1335,11 @@ body:has(.brand-intro) .bottom-nav {
   outline-offset: 3px;
 }
 
+.messit-today-button:focus-visible {
+  outline: 2px solid #a63d12;
+  outline-offset: 3px;
+}
+
 [data-theme="dark"] .messit-date-pill:hover:not(.selected) {
   background: #38271e;
   border-color: #ffb077;
@@ -1304,7 +1351,8 @@ body:has(.brand-intro) .bottom-nav {
 }
 
 [data-theme="dark"] .messit-date-pill:focus-visible,
-[data-theme="dark"] .messit-nav-arrow:focus-visible {
+[data-theme="dark"] .messit-nav-arrow:focus-visible,
+[data-theme="dark"] .messit-today-button:focus-visible {
   outline-color: #ffb077;
 }
 
@@ -1330,13 +1378,30 @@ body:has(.brand-intro) .bottom-nav {
   }
 
   .messit-nav-arrow {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    flex: 0 0 40px;
   }
 
   .messit-date-pill {
-    min-width: 42px;
-    padding: 6px 10px;
+    min-width: 44px;
+    min-height: 52px;
+    padding: 6px 7px;
+    scroll-snap-align: center;
+  }
+
+  .messit-date-pills {
+    padding: 6px 0;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: calc(50% - 22px);
+  }
+
+  .messit-date-pills::before,
+  .messit-date-pills::after {
+    content: "";
+    flex: 0 0 calc((100% - 44px) / 2);
   }
 
   .messit-pill-num {
@@ -1985,8 +2050,11 @@ body:has(.brand-intro) .bottom-nav {
   }
 
   .messit-nav-arrow {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    flex: 0 0 40px;
   }
 
   .messit-date-pill {
@@ -2045,12 +2113,57 @@ body:has(.brand-intro) .bottom-nav {
 
 /* ===== APP FOOTER ===== */
 .app-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   text-align: center;
-  padding: 24px 16px 84px;
+  padding: 32px 20px calc(88px + env(safe-area-inset-bottom, 0px));
   margin-top: auto;
-  font-size: 0.85rem;
-  color: var(--text-muted);
+  color: #6b5b4e;
 }
+
+.app-footer-brand {
+  display: flex;
+  justify-content: center;
+  width: 210px;
+  margin-bottom: 2px;
+  opacity: 0.55;
+  filter: grayscale(100%) contrast(1.08);
+  pointer-events: none;
+  user-select: none;
+}
+
+.app-footer-brand .brand-lockup {
+  justify-content: center;
+  gap: 8px;
+  font-size: 24px;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+
+.app-footer-brand .brand-logo {
+  width: 48px;
+  height: 48px;
+}
+
+.app-footer-text {
+  width: max-content;
+  max-width: 100%;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .app-footer-text {
+    width: 100%;
+    font-size: clamp(10px, 2.8vw, 12.5px);
+  }
+}
+
+.app-footer-text a { font-weight: 600; }
 
 .app-footer-text a {
   text-decoration: underline;
@@ -2064,9 +2177,49 @@ body:has(.brand-intro) .bottom-nav {
 
 
 .app-footer-text span {
-  color: #F59E0B;
-  font-weight: 600;
+  color: #f59e0b;
+  font-weight: 700;
 }
+
+.app-footer-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-footer-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #8c827a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.app-footer-pill:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.app-footer-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app-footer-pill:disabled { opacity: 0.65; cursor: wait; }
+
+[data-theme="dark"] .app-footer { color: rgba(255, 255, 255, 0.65); }
+[data-theme="dark"] .app-footer-brand { opacity: 0.4; }
+[data-theme="dark"] .app-footer-pill { color: rgba(255, 255, 255, 0.55); }
 
 .footer-heart {
   display: inline-block;
@@ -2756,7 +2909,7 @@ body:has(.brand-intro) .bottom-nav {
 
 @media (max-width: 480px) {
   .persistent-install-pill {
-    bottom: 76px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px) + 12px);
     right: 14px;
   }
 }
@@ -2815,35 +2968,6 @@ body:has(.brand-intro) .bottom-nav {
   flex: 1;
   display: flex;
   flex-direction: column;
-}
-.brand-watermark {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: auto 0;
-  padding: 28px 16px;
-  pointer-events: none;
-  user-select: none;
-}
-.brand-watermark .brand-lockup {
-  font-size: clamp(28px, 7.2vw, 38px);
-  gap: 12px;
-  letter-spacing: -1px;
-  opacity: 0.24;
-  filter: grayscale(100%) contrast(1.08);
-}
-.app-layout-home .brand-watermark .brand-logo {
-  width: clamp(46px, 11vw, 54px);
-  height: clamp(46px, 11vw, 54px);
-}
-.brand-watermark .brand-accent {
-  color: inherit;
-}
-.brand-watermark .brand-accent {
-  color: inherit;
-}
-[data-theme="dark"] .brand-watermark .brand-lockup {
-  opacity: 0.2;
 }
 .app-layout-home .header-menu-btn { color: var(--text-primary); background: #fff0de; border-radius: 50%; }
 .app-layout-home .header-menu-btn:hover { background: #ffe1b0; }

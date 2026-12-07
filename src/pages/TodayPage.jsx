@@ -6,7 +6,6 @@ import { getDayMenu, getTodayName, getMealStatus } from "../utils/menuUtils";
 import { MEAL_ORDER } from "../data/menuData";
 import { useMenuOverrides } from "../hooks/useMenuOverrides";
 import Header from "../components/Header";
-import Brand from "../components/Brand";
 import MealCard from "../components/MealCard";
 import NoMenuBanner from "../components/NoMenuBanner";
 import { useSiteClock } from "../hooks/useSiteClock";
@@ -206,9 +205,6 @@ export default function TodayPage({ onMenuClick }) {
         </section>
       </main>
 
-      <div className="brand-watermark" aria-hidden="true">
-        <Brand />
-      </div>
     </div>
   );
 }

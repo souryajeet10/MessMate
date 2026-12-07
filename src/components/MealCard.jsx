@@ -4,7 +4,7 @@ import { MEAL_NAMES, MEAL_ICONS } from "../data/menuData";
 import { getDishName } from "../data/dishesCatalog";
 import MealVote from "./MealVote";
 
-export default function MealCard({ mealKey, mealData, status, date, isConfirmed = true, index = 0 }) {
+export default function MealCard({ mealKey, mealData, status, date, isConfirmed = true, showStatus = true, index = 0 }) {
   const mealTitle = mealData?.title || MEAL_NAMES[mealKey] || mealKey.toUpperCase();
   const emojis = MEAL_ICONS[mealKey] || "🍽️";
 
@@ -42,7 +42,7 @@ export default function MealCard({ mealKey, mealData, status, date, isConfirmed 
           <div className="meal-card-illustration desktop-illustration" aria-hidden="true">
             {emojis}
           </div>
-          <span className={`meal-card-status ${status}`}>{statusLabel}</span>
+          {showStatus && <span className={`meal-card-status ${status}`}>{statusLabel}</span>}
         </div>
       </div>
 
