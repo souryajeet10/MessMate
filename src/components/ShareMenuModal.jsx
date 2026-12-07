@@ -37,6 +37,9 @@ export default function ShareMenuModal({
   const activeMealTitle = activeMealKey
     ? dayMenu?.[activeMealKey]?.title || MEAL_NAMES[activeMealKey] || activeMealKey
     : "";
+  // getDayMenu may return a fresh merged object on each parent render (the
+  // page clock updates every second). Regenerate only when menu content changes.
+  const dayMenuSignature = JSON.stringify(dayMenu);
 
   const {
     generating,
@@ -67,7 +70,7 @@ export default function ShareMenuModal({
       generateImage();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [isOpen, dayMenu, mode, activeMealKey, generateImage, clearPreview]);
+  }, [isOpen, dayMenuSignature, mode, activeMealKey, generateImage, clearPreview]);
 
   useEffect(() => {
     if (!isOpen) return;
