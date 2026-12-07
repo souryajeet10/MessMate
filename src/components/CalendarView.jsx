@@ -149,7 +149,6 @@ export default function CalendarView() {
                     date={selectedDate}
                     isConfirmed={dayMenu?.isConfirmed ?? false}
                     index={i}
-                    onShare={(key) => setShareState({ open: true, mode: "meal", mealKey: key })}
                   />
                 );
               })
@@ -164,6 +163,7 @@ export default function CalendarView() {
         date={selectedDate}
         dayName={selectedDayName}
         dayMenu={dayMenu}
+        isToday={isToday}
         initialMode={shareState.mode}
         initialMealKey={shareState.mealKey}
       />

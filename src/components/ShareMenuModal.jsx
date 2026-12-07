@@ -11,6 +11,7 @@ export default function ShareMenuModal({
   date,
   dayName,
   dayMenu,
+  isToday = false,
   initialMode = "meal",
   initialMealKey = null,
 }) {
@@ -109,6 +110,7 @@ export default function ShareMenuModal({
             date={date}
             dayName={dayName}
             dayMenu={dayMenu}
+            isToday={isToday}
             mode={mode}
             mealKey={activeMealKey}
           />

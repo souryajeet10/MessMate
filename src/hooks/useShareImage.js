@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toBlob } from "html-to-image";
 
-const SHARE_SITE_URL = "messmate-uh.vercel.app";
+const SHARE_SITE_URL = "https://messmate-uh.vercel.app";
 
 async function waitForNodeAssets(node) {
   if (document.fonts?.ready) {

@@ -48,6 +48,12 @@ export default function TodayPage({ onMenuClick }) {
     year: "numeric",
   });
 
+  const compactDate = selectedDate.toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+
   const goPrev = () => setDayOffset((prev) => prev - 1);
   const goNext = () => setDayOffset((prev) => prev + 1);
   const goToday = () => setDayOffset(0);
@@ -104,7 +110,6 @@ export default function TodayPage({ onMenuClick }) {
                   date={selectedDate}
                   isConfirmed={dayMenu?.isConfirmed ?? true}
                   index={0}
-                  onShare={(key) => openShareSheet("meal", key)}
                 />
               </div>
             </div>
@@ -120,24 +125,51 @@ export default function TodayPage({ onMenuClick }) {
             </span>
             <div className="today-label-nav">
               <button
+                type="button"
+                className="today-nav-icon-btn"
                 onClick={() => navigate("/calendar")}
                 aria-label="View calendar"
                 id="today-calendar-btn"
                 title="Calendar view"
               >
-                <Calendar size={16} />
+                <Calendar size={17} strokeWidth={1.9} aria-hidden="true" />
               </button>
-              <button onClick={goPrev} aria-label="Previous day" id="today-prev-btn" title="Previous day">
-                <ChevronLeft size={16} />
-              </button>
-              {!isToday && (
-                <button onClick={goToday} aria-label="Back to today" id="today-today-btn" title="Back to today">
-                  Today
+              <div className="today-date-stepper">
+                <button
+                  type="button"
+                  className="today-nav-icon-btn"
+                  onClick={goPrev}
+                  aria-label="Previous day"
+                  id="today-prev-btn"
+                  title="Previous day"
+                >
+                  <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
-              )}
-              <button onClick={goNext} aria-label="Next day" id="today-next-btn" title="Next day">
-                <ChevronRight size={16} />
-              </button>
+                {isToday ? (
+                  <span className="today-stepper-label">{compactDate}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="today-stepper-label is-jumpable"
+                    onClick={goToday}
+                    aria-label={`${compactDate} — Back to today`}
+                    id="today-today-btn"
+                    title="Back to today"
+                  >
+                    {compactDate}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="today-nav-icon-btn"
+                  onClick={goNext}
+                  aria-label="Next day"
+                  id="today-next-btn"
+                  title="Next day"
+                >
+                  <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -183,7 +215,6 @@ export default function TodayPage({ onMenuClick }) {
                         date={selectedDate}
                         isConfirmed={dayMenu?.isConfirmed ?? true}
                         index={i}
-                        onShare={(key) => openShareSheet("meal", key)}
                       />
                     ))}
                   </div>
@@ -204,6 +235,7 @@ export default function TodayPage({ onMenuClick }) {
         date={selectedDate}
         dayName={selectedDayName}
         dayMenu={dayMenu}
+        isToday={isToday}
         initialMode={shareState.mode}
         initialMealKey={shareState.mealKey}
       />

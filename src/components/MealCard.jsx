@@ -1,10 +1,10 @@
 import { motion } from "framer-motion";
-import { Clock, CheckCircle, AlertCircle, Share2 } from "lucide-react";
+import { Clock, CheckCircle, AlertCircle } from "lucide-react";
 import { MEAL_NAMES, MEAL_ICONS } from "../data/menuData";
 import { getDishName } from "../data/dishesCatalog";
 import MealVote from "./MealVote";
 
-export default function MealCard({ mealKey, mealData, status, date, isConfirmed = true, index = 0, onShare }) {
+export default function MealCard({ mealKey, mealData, status, date, isConfirmed = true, index = 0 }) {
   const mealTitle = mealData?.title || MEAL_NAMES[mealKey] || mealKey.toUpperCase();
   const emojis = MEAL_ICONS[mealKey] || "🍽️";
 
@@ -47,24 +47,10 @@ export default function MealCard({ mealKey, mealData, status, date, isConfirmed 
       </div>
 
       <div className="meal-card-timing">
-        <span className="meal-card-timing-text">
-          <Clock size={14} aria-hidden="true" />
-          <span>
-            {mealData.timing.start} to {mealData.timing.end}
-          </span>
+        <Clock size={14} aria-hidden="true" />
+        <span>
+          {mealData.timing.start} to {mealData.timing.end}
         </span>
-        {onShare && (
-          <button
-            type="button"
-            className="meal-card-share-btn"
-            onClick={() => onShare(mealKey)}
-            aria-label={`Share ${mealTitle} menu`}
-            id={`meal-share-btn-${mealKey}`}
-          >
-            <Share2 size={14} aria-hidden="true" />
-            <span>Share</span>
-          </button>
-        )}
       </div>
 
       {/* Food items */}

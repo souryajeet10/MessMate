@@ -53,7 +53,7 @@ const MEAL_ACCENT_COLORS = {
 };
 
 const ShareCard = forwardRef(function ShareCard(
-  { date, dayName, dayMenu, mode = "day", mealKey = null },
+  { date, dayMenu, isToday = false, mode = "day", mealKey = null },
   ref
 ) {
   const [logoSrc, setLogoSrc] = useState(() => cachedLogoDataUrl || "/messmate-logo.png");
@@ -85,6 +85,16 @@ const ShareCard = forwardRef(function ShareCard(
       : MEAL_ORDER.map((key) => (dayMenu[key] ? { key, data: dayMenu[key] } : null)).filter(Boolean);
 
   const isSingleMeal = mode === "meal" && mealsToRender.length === 1;
+  const singleMealTitle = isSingleMeal
+    ? mealsToRender[0].data?.title || MEAL_NAMES[mealsToRender[0].key]
+    : null;
+  const eyebrowText = isSingleMeal
+    ? isToday
+      ? `Today's ${singleMealTitle}`
+      : `${singleMealTitle} Menu`
+    : isToday
+    ? "Today's Menu"
+    : "Daily Mess Menu";
 
   return (
     <div className="share-card-stage" aria-hidden="true">
@@ -110,11 +120,7 @@ const ShareCard = forwardRef(function ShareCard(
 
           <div className="share-card-title-row">
             <div>
-              <p className="share-card-kicker">
-                {isSingleMeal
-                  ? `${dayName}'s ${mealsToRender[0].data?.title || MEAL_NAMES[mealsToRender[0].key]} Menu`
-                  : `${dayName}'s Mess Menu`}
-              </p>
+              <p className="share-card-kicker">{eyebrowText}</p>
               <h1 className="share-card-date">{shortDate}</h1>
             </div>
             <span className={`share-card-status-pill ${isConfirmed ? "confirmed" : "planned"}`}>
