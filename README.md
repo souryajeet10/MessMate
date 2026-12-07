@@ -20,7 +20,7 @@ It helps students quickly find **what is actually being served**, while clearly 
 * **Dark Mode** — Switch between light and dark themes.
 * **PWA / Home Screen** — Install MESS MATE directly on your phone's home screen for quick access.
 * **Share with Friends** — Share the menu with its image card from the footer.
-* **Share Menu (dev branch)** — Create a shareable menu card from the Today view.
+* **Share Menu** — Create a shareable menu card from the Today view.
 
 ### 👨‍🍳 For Mess Administration
 
