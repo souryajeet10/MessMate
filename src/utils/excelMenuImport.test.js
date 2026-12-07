@@ -10,8 +10,8 @@ function workbookFile() {
     ["", "WEEK 1 & WEEK 3", ...dayLabels],
     ["BREAKFAST", "Mains", "Poha", "Idli", "Upma", "Dosa", "Thepla", "Sandwich", "Kachori"],
     ["", "Beverages", "Tea", "Tea", "Tea", "Tea", "Tea", "Tea", "Tea"],
-    ["LUNCH", "Main Course", "Rice", "Rice", "Rice", "Rice", "Rice", "Rice", "Brunch Khichdi"],
-    ["", "Beverage", "Buttermilk", "Buttermilk", "Buttermilk", "Buttermilk", "Buttermilk", "Buttermilk", "Lassi"],
+    ["LUNCH", "Main Course", "Rice", "Rice", "Rice", "Rice", "Rice", "Rice", ""],
+    ["", "Beverage", "Buttermilk", "Buttermilk", "Buttermilk", "Buttermilk", "Buttermilk", "Buttermilk", ""],
     ["HI TEA", "Snacks", "Samosa", "Dhokla", "Puff", "Toast", "Biscuits", "Noodles", "Sandwich"],
     ["", "Beverages", "Coffee", "Coffee", "Coffee", "Coffee", "Coffee", "Coffee", "Coffee"],
     ["DINNER", "", "Desi Zaika", "Chaat Night", "South Night", "Italian Night", "Street Food", "Gujarati Night", "Punjab Night"],
@@ -39,7 +39,7 @@ test("imports the weekly Excel grid, merged sections and Sunday brunch", async (
   assert.equal(monday.dinner.theme, "Desi Zaika");
   assert.ok(!monday.dinner.food.includes("khichdi-in-small-portions-daily"));
   assert.ok(sunday.breakfast.food.includes("kachori"));
-  assert.ok(sunday.breakfast.food.includes("brunch-khichdi"));
+  assert.equal(sunday.breakfast.title, "Sunday Brunch");
   assert.equal(sunday.lunch, null);
   assert.equal(Object.keys(rotation.menu).length, 7);
 });

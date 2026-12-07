@@ -90,6 +90,7 @@ function parseSheet(sheet, sheetName) {
       menu.breakfast.timing = { start: "8:00 AM", end: "2:30 PM" };
       menu.breakfast.food.push(...menu.lunch.food);
       menu.breakfast.beverages.push(...menu.lunch.beverages);
+      menu.lunch = null;
     }
     for (const mealKey of MEAL_ORDER) {
       if (!menu[mealKey]) continue;
@@ -100,7 +101,6 @@ function parseSheet(sheet, sheetName) {
         throw new Error(`${day} is missing ${mealKey} items on sheet “${sheetName}”.`);
       }
     }
-    if (day === "Sunday") menu.lunch = null;
   }
   return weeklyMenu;
 }
