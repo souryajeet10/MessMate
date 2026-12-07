@@ -14,16 +14,6 @@
 
 .today-menu-info strong { font-weight: 600; }
 
-/* Keep the share action compact and aligned with the right edge of its meta row. */
-.today-page .today-menu-info .share-menu-btn {
-  align-self: flex-end;
-  min-width: 0;
-  min-height: 34px;
-  padding: 0 11px;
-  gap: 5px;
-  font-size: 0.72rem;
-}
-
 /* A single desktop meal grid; phone layouts retain their existing flow. */
 @media (min-width: 1024px) {
   .today-page .today-menu-info {
