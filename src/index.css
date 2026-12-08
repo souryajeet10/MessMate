@@ -1287,8 +1287,12 @@ body:has(.brand-intro) .bottom-nav {
 }
 
 .messit-pill-today-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: #f59e0b;
   box-shadow: 0 0 0 1px var(--surface);
+  flex: 0 0 6px;
 }
 
 [data-theme="dark"] .messit-date-pill {
@@ -2217,9 +2221,17 @@ body:has(.brand-intro) .bottom-nav {
 
 .app-footer-pill:disabled { opacity: 0.65; cursor: wait; }
 
+.app-footer-version {
+  color: #8c827a;
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.75;
+}
+
 [data-theme="dark"] .app-footer { color: rgba(255, 255, 255, 0.65); }
 [data-theme="dark"] .app-footer-brand { opacity: 0.4; }
 [data-theme="dark"] .app-footer-pill { color: rgba(255, 255, 255, 0.55); }
+[data-theme="dark"] .app-footer-version { color: rgba(255, 255, 255, 0.55); }
 
 .footer-heart {
   display: inline-block;

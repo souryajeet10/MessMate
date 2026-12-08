@@ -110,7 +110,10 @@ export default function CalendarView() {
               dateObj.getMonth() === selectedDate.getMonth() &&
               dateObj.getFullYear() === selectedDate.getFullYear();
             const dayName = DAY_NAMES_SHORT[dateObj.getDay()];
-            const isDateToday = dateObj.getDate() === today.getDate();
+            const isDateToday =
+              dateObj.getDate() === todayDay &&
+              dateObj.getMonth() === todayMonth &&
+              dateObj.getFullYear() === todayYear;
             const isPast = dateObj < todayStart;
 
             return (

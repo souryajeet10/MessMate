@@ -63,13 +63,14 @@ export default function Footer() {
         </button>
         <a
           className="app-footer-pill"
-          href="https://forms.gle/YOUR_FORM_ID"
+          href="https://docs.google.com/forms/d/e/1FAIpQLSd95Gy6e8oyQIP4-cshS2SqY6Uz45TZVhoW2ZIPLA9yj0Psag/viewform?usp=publish-editor"
           target="_blank"
           rel="noopener"
         >
           Feedback
         </a>
       </div>
+      <span className="app-footer-version">V 1.3.0</span>
     </footer>
   );
 }
