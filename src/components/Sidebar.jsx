@@ -3,23 +3,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, UtensilsCrossed, Calendar, Moon, Sun, Share2 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import Brand from "./Brand";
+import { shareMessMate } from "../utils/shareMessMate";
 
 export default function Sidebar({ isOpen, onClose }) {
   const { theme, toggleTheme } = useTheme();
-
-  const handleShare = async () => {
-    const message = "Check today's mess menu on messmate@UH 🍽️";
-    const url = window.location.origin;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "messmate@UH", text: message, url });
-      } else {
-        window.open(`https://wa.me/?text=${encodeURIComponent(`${message} ${url}`)}`, "_blank", "noopener,noreferrer");
-      }
-    } catch (error) {
-      if (error?.name !== "AbortError") console.error("Unable to share MessMate", error);
-    }
-  };
 
   const links = [
     { to: "/", icon: <UtensilsCrossed size={20} />, label: "Today's Menu" },
@@ -73,7 +60,7 @@ export default function Sidebar({ isOpen, onClose }) {
         </div>
 
         <div className="sidebar-share-section">
-          <button type="button" className="sidebar-share" onClick={handleShare}>
+          <button type="button" className="sidebar-share" onClick={shareMessMate}>
             <Share2 size={18} />
             Share app
           </button>
