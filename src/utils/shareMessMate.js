@@ -5,7 +5,7 @@ export async function shareMessMate() {
   try {
     let file;
     try {
-      const response = await fetch("/share-card.jpg");
+      const response = await fetch("/share-card.jpg?v=cf3ba80");
       if (response.ok) {
         file = new File([await response.blob()], "messmate.jpg", { type: "image/jpeg" });
       }
