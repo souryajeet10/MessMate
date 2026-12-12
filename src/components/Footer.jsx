@@ -45,6 +45,9 @@ export default function Footer() {
         >
           Feedback
         </a>
+        <a className="app-footer-pill" href="/about.html">
+          About
+        </a>
       </div>
       <span className="app-footer-version">V 1.3.0</span>
     </footer>

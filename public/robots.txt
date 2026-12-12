@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin
+
+Sitemap: https://messmate-uh.vercel.app/sitemap.xml

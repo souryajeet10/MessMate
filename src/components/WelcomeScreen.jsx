@@ -35,7 +35,7 @@ export default function WelcomeScreen({ onComplete }) {
               See today’s menu <ArrowRight aria-hidden="true" />
             </button>
           </div>
-          <img className="welcome-hero-art" src="/welcome/meal-tray.png" alt="An Indian meal tray with rice, dal, chapati and fresh salad" fetchPriority="high" />
+          <img className="welcome-hero-art" src="/welcome/meal-tray.webp" alt="An Indian meal tray with rice, dal, chapati and fresh salad" fetchPriority="high" />
           <span className="welcome-spark" aria-hidden="true">〃</span>
         </section>
         <section className="welcome-menu-card" aria-labelledby="welcome-card-title">

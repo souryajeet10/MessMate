@@ -1,6 +1,6 @@
-// MessMate Service Worker v5 — for offline and PWA caching
-const CACHE_NAME = "messmate-static-v5";
-const PRECACHE_URLS = ["/share-card.jpg"];
+// MessMate Service Worker v6 — for offline and PWA caching
+const CACHE_NAME = "messmate-static-v6";
+const PRECACHE_URLS = ["/share-card.jpg?v=6"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
