@@ -15,7 +15,7 @@ async function accessToken(account) {
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claims = base64url(JSON.stringify({
     iss: account.client_email,
-    scope: "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/firebase.messaging",
+    scope: "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/firebase.messaging",
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
     exp: now + 3600,
@@ -37,18 +37,18 @@ async function accessToken(account) {
 function databaseRoot() {
   const root = process.env.FIREBASE_DATABASE_URL;
   if (!root) throw new Error("Missing FIREBASE_DATABASE_URL");
-  return root.replace(/\/$/, "");
+  return root.trim().replace(/\/+$/, "");
 }
 
 async function claimDailySend(root, token, date, meal) {
   const url = `${root}/meal_reminder_sent/${date}/${meal}.json`;
-  const read = await fetch(url, { headers: { authorization: `Bearer ${token}`, "X-Firebase-ETag": "true" } });
+  const read = await fetch(url, { headers: { Authorization: `Bearer ${token}`, "X-Firebase-ETag": "true" } });
   if (!read.ok) throw new Error(`Could not check send status (${read.status})`);
   if (await read.json() === true) return false;
   const etag = read.headers.get("etag");
   const write = await fetch(url, {
     method: "PUT",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "if-match": etag },
+    headers: { Authorization: `Bearer ${token}`, "content-type": "application/json", "if-match": etag },
     body: "true",
   });
   if (write.status === 412) return false;
@@ -92,7 +92,7 @@ export default async function handler(request, response) {
     }
 
     const subscriptionUrl = `${root}/meal_reminder_subscriptions/${meal}.json`;
-    const subscriptionResponse = await fetch(subscriptionUrl, { headers: { authorization: `Bearer ${oauth}` } });
+    const subscriptionResponse = await fetch(subscriptionUrl, { headers: { Authorization: `Bearer ${oauth}` } });
     if (!subscriptionResponse.ok) throw new Error(`Could not load subscriptions (${subscriptionResponse.status})`);
     const subscriptions = await subscriptionResponse.json() || {};
     const message = getMealReminderCopy(meal, new Date());
@@ -105,7 +105,7 @@ export default async function handler(request, response) {
         if (typeof fcmToken !== "string" || !fcmToken) continue;
         const pushResponse = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`, {
           method: "POST",
-          headers: { authorization: `Bearer ${oauth}`, "content-type": "application/json" },
+          headers: { Authorization: `Bearer ${oauth}`, "content-type": "application/json" },
           body: JSON.stringify({ message: { token: fcmToken, notification: message } }),
         });
         if (pushResponse.ok) { sent += 1; continue; }
@@ -115,7 +115,7 @@ export default async function handler(request, response) {
           const encodedUid = encodeURIComponent(uid);
           const encodedKey = encodeURIComponent(tokenKey);
           await fetch(`${root}/meal_reminder_subscriptions/${meal}/${encodedUid}/${encodedKey}.json`, {
-            method: "DELETE", headers: { authorization: `Bearer ${oauth}` },
+            method: "DELETE", headers: { Authorization: `Bearer ${oauth}` },
           });
           removed += 1;
         } else {
