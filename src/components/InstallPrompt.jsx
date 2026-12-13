@@ -57,7 +57,10 @@ export default function InstallPrompt() {
     };
   }, []);
 
-  useEffect(() => { setShowModal(false); }, [location.pathname]);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("install-guide")) setShowModal(true);
+    else setShowModal(false);
+  }, [location.pathname, location.search]);
 
   const handleInstallClick = async () => {
     const prompt = deferredPromptRef.current;
@@ -87,7 +90,8 @@ export default function InstallPrompt() {
     else setShowModal(true);
   };
 
-  if (isInstalled || location.pathname === "/admin" || location.pathname === "/welcome") return null;
+  const requestedGuide = new URLSearchParams(location.search).has("install-guide");
+  if ((isInstalled && !requestedGuide) || location.pathname === "/admin" || location.pathname === "/welcome") return null;
 
   return (
     <>

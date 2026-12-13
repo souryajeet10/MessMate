@@ -11,6 +11,7 @@ import DesktopNav from "./components/DesktopNav";
 import AdminPanel from "./components/AdminPanel";
 import Footer from "./components/Footer";
 import InstallPrompt from "./components/InstallPrompt";
+import MealReminders from "./components/MealReminders";
 import { Analytics } from "@vercel/analytics/react";
 import SiteClockProvider from "./context/SiteClockProvider";
 
@@ -47,6 +48,7 @@ function AppContent() {
           path="/calendar"
           element={<CalendarView />}
         />
+        <Route path="/reminders" element={<MealReminders variant="page" />} />
         <Route path="/weekly" element={<Navigate to="/calendar" replace />} />
 
         <Route path="/admin" element={<AdminPanel />} />
@@ -55,6 +57,7 @@ function AppContent() {
 
       {!isWelcomePage && !isAdminPage && <Footer />}
       {!isWelcomePage && !isAdminPage && <BottomNav />}
+      {!isWelcomePage && !isAdminPage && <MealReminders />}
       {/* Keep install listeners mounted through welcome and route changes. */}
       <InstallPrompt />
     </div>

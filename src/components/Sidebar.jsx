@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, UtensilsCrossed, Calendar, Moon, Sun, Share2 } from "lucide-react";
+import { X, UtensilsCrossed, Calendar, BellRing, Moon, Sun, Share2 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import Brand from "./Brand";
 import { shareMessMate } from "../utils/shareMessMate";
@@ -11,6 +11,7 @@ export default function Sidebar({ isOpen, onClose }) {
   const links = [
     { to: "/", icon: <UtensilsCrossed size={20} />, label: "Today's Menu" },
     { to: "/calendar", icon: <Calendar size={20} />, label: "Calendar Menu" },
+    { to: "/reminders", icon: <BellRing size={20} />, label: "Meal Reminders" },
   ];
 
   return (

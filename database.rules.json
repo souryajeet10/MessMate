@@ -13,6 +13,18 @@
           }
         }
       }
+    },
+    "meal_reminder_subscriptions": {
+      "$meal": {
+        ".read": false,
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$tokenKey": {
+            ".write": "auth != null && auth.uid === $uid && ($meal === 'breakfast' || $meal === 'lunch' || $meal === 'hitea' || $meal === 'dinner') && $tokenKey.matches(/^[a-f0-9]{64}$/) && (newData.isString() || !newData.exists())",
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 4096)"
+          }
+        }
+      }
     }
   }
 }

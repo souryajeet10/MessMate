@@ -13,7 +13,7 @@ const firebaseConfig = {
   appId:             import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
 
 /** Realtime Database instance — used for cross-device menu override sync */
 export const db = getDatabase(app);

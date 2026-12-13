@@ -3756,3 +3756,55 @@ body:has(.brand-intro) .bottom-nav {
 [data-theme="dark"] .desktop-brand-link .brand-lockup {
   color: #fff6e9 !important;
 }
+
+.meal-reminders {
+  position: fixed;
+  z-index: 20;
+  right: 20px;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+}
+.meal-reminders-copy { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.meal-reminders-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 11px; background: #fff1e8; color: #d85220; }
+.meal-reminders h2 { margin: 0; font-size: 14px; font-weight: 700; }
+.meal-reminders p { margin: 3px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.4; }
+.meal-reminders-hint { grid-column: 1 / -1; }
+.meal-reminders a { color: #b84318; font-weight: 600; text-decoration: underline; }
+.meal-reminders-toggle { display: flex; align-items: center; justify-content: flex-end; gap: 9px; min-width: 94px; padding: 4px; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.meal-reminders-toggle.is-on { color: #28784b; }
+.meal-reminders-toggle:disabled { opacity: .6; cursor: wait; }
+.meal-reminders-switch-track { position: relative; display: inline-flex; align-items: center; width: 48px; height: 28px; padding: 3px; border-radius: 999px; background: #aaa9b3; transition: background .2s ease; }
+.meal-reminders-toggle.is-on .meal-reminders-switch-track { background: #28784b; }
+.meal-reminders-switch-knob { width: 22px; height: 22px; border-radius: 50%; background: white; box-shadow: 0 1px 3px rgba(0,0,0,.25); transform: translateX(0); transition: transform .2s ease; }
+.meal-reminders-toggle.is-on .meal-reminders-switch-knob { transform: translateX(20px); }
+.meal-reminders-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+.meal-reminders-message { grid-column: 1 / -1; }
+.meal-reminders-page { width: min(900px, 100%); flex: 1; align-self: center; padding: clamp(30px, 6vw, 64px) clamp(18px, 5vw, 48px) 150px; }
+.meal-reminders-page-header { margin-bottom: 28px; }
+.meal-reminders-back { display: flex; width: fit-content; align-items: center; gap: 7px; margin: 0 0 24px; padding: 8px 12px 8px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm); }
+.meal-reminders-back:hover { background: var(--surface-elevated); }
+.meal-reminders-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.meal-reminders-page-eyebrow { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; }
+.meal-reminders-page-header h1 { margin: 8px 0 4px; color: var(--text-primary); font-size: clamp(30px, 5vw, 42px); line-height: 1.12; }
+.meal-reminders-page-header p { color: var(--text-secondary); }
+.meal-reminders.meal-reminders-page-toggle { position: relative; inset: auto; width: 100%; margin-bottom: 22px; padding: 22px; border-color: var(--border); background: var(--surface); box-shadow: var(--shadow-md); }
+.meal-reminders-page-toggle .meal-reminders-copy { gap: 14px; }
+.meal-reminders-page-toggle .meal-reminders-icon { width: 44px; height: 44px; }
+.meal-reminders-page-toggle h2 { font-size: 17px; }
+.meal-reminders-page-toggle p { margin-top: 6px; font-size: 13px; }
+
+@media (max-width: 700px) {
+  .meal-reminders { right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
+  .meal-reminders.meal-reminders-page-toggle { right: auto; bottom: auto; width: 100%; padding: 18px; }
+  .meal-reminders-page { padding-bottom: 170px; }
+}
