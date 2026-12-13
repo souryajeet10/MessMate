@@ -26,12 +26,29 @@ async function tokenKeyFor(token) {
 
 export default function MealReminders({ variant = "popup" }) {
   const navigate = useNavigate();
-  const [enabled, setEnabled] = useState(localStorage.getItem(STORAGE_KEY) === "true");
+  const [enabled, setEnabled] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [popupDismissed, setPopupDismissed] = useState(
-    variant === "popup" && sessionStorage.getItem(POPUP_DISMISSED_KEY) === "true",
-  );
+  const [popupDismissed, setPopupDismissed] = useState(() => {
+    if (variant !== "popup") return false;
+    // Don't show if already dismissed on this device.
+    try {
+      if (localStorage.getItem(POPUP_DISMISSED_KEY) === "true") return true;
+    } catch {
+      // localStorage unavailable; fall through.
+    }
+    // Don't show if reminders are already on.
+    if (localStorage.getItem(STORAGE_KEY) === "true") return true;
+    // Don't show if the user has permanently denied notifications.
+    if (typeof Notification !== "undefined" && Notification.permission === "denied") return true;
+    return false;
+  });
   const iosNeedsInstall = isIOS() && !isInstalled();
 
   useEffect(() => {
@@ -48,7 +65,11 @@ export default function MealReminders({ variant = "popup" }) {
   }, []);
 
   function saveEnabled(value) {
-    localStorage.setItem(STORAGE_KEY, String(value));
+    try {
+      localStorage.setItem(STORAGE_KEY, String(value));
+    } catch {
+      // Storage unavailable; state still updates in memory.
+    }
     setEnabled(value);
     window.dispatchEvent(new CustomEvent("messmate-meal-reminders-change", { detail: { enabled: value } }));
   }
@@ -172,7 +193,11 @@ export default function MealReminders({ variant = "popup" }) {
         aria-label="Dismiss meal reminders popup"
         title="Dismiss"
         onClick={() => {
-          sessionStorage.setItem(POPUP_DISMISSED_KEY, "true");
+          try {
+            localStorage.setItem(POPUP_DISMISSED_KEY, "true");
+          } catch {
+            // If storage is unavailable, still hide for this session.
+          }
           setPopupDismissed(true);
         }}
       >
