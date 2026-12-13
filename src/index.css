@@ -3774,6 +3774,10 @@ body:has(.brand-intro) .bottom-nav {
   color: var(--text-primary);
   box-shadow: var(--shadow-md);
 }
+.meal-reminders-popup { padding-top: 24px; }
+.meal-reminders-close { position: absolute; top: 6px; right: 7px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.meal-reminders-close:hover { background: var(--bg-primary); color: var(--text-primary); }
+.meal-reminders-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .meal-reminders-copy { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .meal-reminders-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 11px; background: #fff1e8; color: #d85220; }
 .meal-reminders h2 { margin: 0; font-size: 14px; font-weight: 700; }

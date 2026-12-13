@@ -35,7 +35,8 @@ async function accessToken(account) {
 }
 
 function databaseRoot() {
-  const root = process.env.FIREBASE_DATABASE_URL || `https://${serviceAccount().project_id}-default-rtdb.firebaseio.com`;
+  const root = process.env.FIREBASE_DATABASE_URL;
+  if (!root) throw new Error("Missing FIREBASE_DATABASE_URL");
   return root.replace(/\/$/, "");
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Bell, BellOff } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, X } from "lucide-react";
 import { getAuth, signInAnonymously } from "firebase/auth";
 import { ref, remove, set } from "firebase/database";
 import { db, app } from "../services/firebase";
@@ -8,6 +8,7 @@ import { db, app } from "../services/firebase";
 const MEALS = ["breakfast", "lunch", "hitea", "dinner"];
 const STORAGE_KEY = "messmate_meal_reminders_enabled";
 const TOKEN_KEY_STORAGE = "messmate_meal_reminder_token_key";
+const POPUP_DISMISSED_KEY = "messmate_meal_reminders_popup_dismissed";
 
 function isIOS() {
   return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
@@ -28,6 +29,9 @@ export default function MealReminders({ variant = "popup" }) {
   const [enabled, setEnabled] = useState(localStorage.getItem(STORAGE_KEY) === "true");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [popupDismissed, setPopupDismissed] = useState(
+    variant === "popup" && sessionStorage.getItem(POPUP_DISMISSED_KEY) === "true",
+  );
   const iosNeedsInstall = isIOS() && !isInstalled();
 
   useEffect(() => {
@@ -77,6 +81,15 @@ export default function MealReminders({ variant = "popup" }) {
         setMessage("Reminders aren't configured yet. Please try again later.");
         return;
       }
+      const missingFirebaseConfig = [
+        ["appId", app.options.appId],
+        ["messagingSenderId", app.options.messagingSenderId],
+      ].filter(([, value]) => typeof value !== "string" || !value.trim()).map(([name]) => name);
+      if (missingFirebaseConfig.length) {
+        console.warn("[MessMate] Meal reminders need Firebase config values:", missingFirebaseConfig.join(", "));
+        setMessage("Meal reminders aren't configured correctly yet. Please try again later.");
+        return;
+      }
       const messagingModule = await import("firebase/messaging");
       if (!(await messagingModule.isSupported())) {
         setMessage("This browser doesn't support push notifications. Try an up-to-date browser, or check its notification settings.");
@@ -92,6 +105,10 @@ export default function MealReminders({ variant = "popup" }) {
       }
 
       const registration = await navigator.serviceWorker.ready;
+      const expectedWorkerUrl = new URL("/sw.js", window.location.origin).href;
+      if (registration.active?.scriptURL !== expectedWorkerUrl) {
+        throw new Error("The active service worker is not /sw.js.");
+      }
       const auth = getAuth(app);
       const credential = auth.currentUser ? { user: auth.currentUser } : await signInAnonymously(auth);
       const token = await messagingModule.getToken(messagingModule.getMessaging(app), { vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY, serviceWorkerRegistration: registration });
@@ -145,8 +162,22 @@ export default function MealReminders({ variant = "popup" }) {
     );
   }
 
+  if (popupDismissed) return null;
+
   return (
-    <section className="meal-reminders" aria-labelledby="meal-reminders-title">
+    <section className="meal-reminders meal-reminders-popup" aria-labelledby="meal-reminders-title">
+      <button
+        type="button"
+        className="meal-reminders-close"
+        aria-label="Dismiss meal reminders popup"
+        title="Dismiss"
+        onClick={() => {
+          sessionStorage.setItem(POPUP_DISMISSED_KEY, "true");
+          setPopupDismissed(true);
+        }}
+      >
+        <X size={16} />
+      </button>
       <div className="meal-reminders-copy">
         <div className="meal-reminders-icon" aria-hidden="true">{enabled ? <Bell size={18} /> : <BellOff size={18} />}</div>
         <div>
