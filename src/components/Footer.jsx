@@ -24,7 +24,7 @@ export default function Footer() {
       <p className="app-footer-text">
         Made by{" "}
         <a
-          href="https://souryajeet10.github.io/portfolio/"
+          href="https://souryajeet.vercel.app/"
           target="_blank"
           rel="noopener noreferrer"
           id="footer-souryajeet-link"
